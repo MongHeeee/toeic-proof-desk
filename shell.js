@@ -32,15 +32,31 @@ const ui = {
   tierToggle: $('#tier-toggle'),
   pickTier0: $('#pick-tier-0'),
   pickTier1: $('#pick-tier-1'),
+  pickTier2: $('#pick-tier-2'),
   tier0Title: $('#tier-0-title'),
   tier0Desc: $('#tier-0-desc'),
   tier1Title: $('#tier-1-title'),
   tier1Desc: $('#tier-1-desc'),
+  tier2Title: $('#tier-2-title'),
+  tier2Desc: $('#tier-2-desc'),
   readySubtitle: $('#ready-subtitle'),
   ruleBreakdownTitle: $('#rule-breakdown-title'),
   ruleBreakdown: $('#rule-breakdown'),
   mistakesTitle: $('#mistakes-title'),
   mistakesList: $('#mistakes-list'),
+  openVocab: $('#open-vocab'),
+  readyVocab: $('#ready-vocab'),
+  endVocab: $('#end-vocab'),
+  menuVocab: $('#menu-vocab'),
+  vocabModal: $('#vocab-modal'),
+  vocabTitle: $('#vocab-title'),
+  vocabProgress: $('#vocab-progress'),
+  closeVocab: $('#close-vocab'),
+  vtabShift: $('#vtab-shift'),
+  vtabAll: $('#vtab-all'),
+  vtabTodo: $('#vtab-todo'),
+  vocabHideToggle: $('#vocab-hide-toggle'),
+  vocabList: $('#vocab-list'),
 };
 
 const canvas = $('canvas');
@@ -48,7 +64,8 @@ const ctx = canvas.getContext('2d', { alpha: false });
 const query = new URLSearchParams(location.search);
 let seed = (Number(query.get('seed')) >>> 0) || 1;
 const fast = query.has('fast');
-const initialTier = query.get('tier') === '0' || query.get('tier') === '1' ? 1 : 2;
+const reqTier = query.get('tier');
+const initialTier = reqTier === '0' || reqTier === '1' ? 1 : reqTier === '3' ? 3 : 2;
 window.GAME_RULES.setBrowserTier(initialTier);
 
 const kernel = window.GAKernel(window.GAME_RULES);
@@ -71,6 +88,23 @@ let layout = null;
 let palette = null;
 let hoverWord = '';
 let stampTimer = null;
+
+// Vocab Notebook state (persisted mastery in localStorage)
+const LEARNED_KEY = 'proof-desk:learned-vocab-v1';
+let learnedSet = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(LEARNED_KEY) || '[]');
+  if (Array.isArray(saved)) learnedSet = new Set(saved);
+} catch { /* ignore storage restrictions */ }
+let vocabOpen = false;
+let vocabTab = 'shift';
+let vocabHideMeanings = false;
+let peekedWords = new Set();
+let flowBeforeVocab = null;
+
+function saveLearned() {
+  try { localStorage.setItem(LEARNED_KEY, JSON.stringify([...learnedSet])); } catch { /* ignore */ }
+}
 
 document.documentElement.dataset.gaFlow = 'off';
 document.documentElement.dataset.gaTurn = 'turn';
@@ -155,6 +189,7 @@ function renderManuscript(S) {
   const blankText = hoverWord ? escapeHtml(hoverWord) : '________';
   const blankCls = hoverWord ? 'blank-slot previewing' : 'blank-slot';
   ui.sheetBody.innerHTML = `${beforeHtml}<span class="${blankCls}" id="blank-slot">${blankText}</span>${afterHtml}`;
+  ui.sheetBody.scrollTop = 0;
 
   if (S.inspected) {
     const ruleName = t('ruleNames.' + doc.rule);
@@ -187,7 +222,7 @@ function flashStamp(ok) {
 }
 
 function act(id) {
-  if (flow !== 'playing' || G.status() !== 'playing') return;
+  if (flow !== 'playing' || G.status() !== 'playing' || vocabOpen) return;
   hoverWord = '';
   if (!G.step(id)) return;
   if (id.startsWith('block-')) flashStamp(kernel.S.ok);
@@ -225,8 +260,6 @@ function renderTray(S, legal) {
     btn.append(keycap, wordSpan);
     btn.addEventListener('mouseenter', () => updateBlankPreview(choice.word));
     btn.addEventListener('mouseleave', () => updateBlankPreview(''));
-    btn.addEventListener('focus', () => updateBlankPreview(choice.word));
-    btn.addEventListener('blur', () => updateBlankPreview(''));
     btn.onclick = () => act(id);
     grid.append(btn);
   });
@@ -289,6 +322,14 @@ function renderRulingBar(S, status) {
   }
 }
 
+function nextTierId(currentTier) {
+  return currentTier === 1 ? 2 : currentTier === 2 ? 3 : 1;
+}
+
+function tierName(tierId) {
+  return tierId === 1 ? t('tier0') : tierId === 3 ? t('tier2') : t('tier1');
+}
+
 function renderEndScreen(S, status) {
   const won = status === 'won';
   text($('#end h2'), t(won ? 'win' : 'loss'));
@@ -309,7 +350,6 @@ function renderEndScreen(S, status) {
   s2.textContent = t('claimsCount', S);
   tally.append(s1, s2);
 
-  // Rule breakdown (K1-K5)
   text(ui.ruleBreakdownTitle, t('ruleBreakdownTitle'));
   ui.ruleBreakdown.replaceChildren();
   for (const r of ['K1', 'K2', 'K3', 'K4', 'K5']) {
@@ -321,7 +361,6 @@ function renderEndScreen(S, status) {
     ui.ruleBreakdown.append(chip);
   }
 
-  // Mistakes correction slips
   text(ui.mistakesTitle, t('mistakesTitle'));
   ui.mistakesList.replaceChildren();
   if (!S.mistakes.length) {
@@ -348,8 +387,104 @@ function renderEndScreen(S, status) {
     }
   }
 
-  // Switch to the other difficulty tier button
-  text(ui.endSwitchTier, S.tier === 1 ? t('switchTier1') : t('switchTier0'));
+  const nextId = nextTierId(S.tier);
+  text(ui.endSwitchTier, tierName(nextId));
+}
+
+/* ── Vocab Wordbook Modal Renderer ───────────────────────────── */
+function renderVocabModal() {
+  if (!vocabOpen) return;
+  const S = kernel.S;
+  const allWords = window.GAME_RULES.wordbook || [];
+  const shiftWords = S?.shiftVocab || [];
+  const todoWords = allWords.filter((w) => !learnedSet.has(w.word.toLowerCase()));
+
+  text(ui.vocabTitle, t('vocabTitle'));
+  text(ui.vocabProgress, t('vocabProgress', { done: learnedSet.size, total: allWords.length }));
+  text(ui.closeVocab, t('vocabClose'));
+  text(ui.vtabShift, t('vtabShift', { count: shiftWords.length }));
+  text(ui.vtabAll, t('vtabAll', { count: allWords.length }));
+  text(ui.vtabTodo, t('vtabTodo', { count: todoWords.length }));
+  text(ui.vocabHideToggle, vocabHideMeanings ? t('vocabShow') : t('vocabHide'));
+
+  ui.vtabShift.setAttribute('aria-selected', String(vocabTab === 'shift'));
+  ui.vtabAll.setAttribute('aria-selected', String(vocabTab === 'all'));
+  ui.vtabTodo.setAttribute('aria-selected', String(vocabTab === 'todo'));
+
+  const list = vocabTab === 'shift' ? shiftWords : vocabTab === 'todo' ? todoWords : allWords;
+  ui.vocabList.replaceChildren();
+
+  if (!list.length) {
+    const empty = document.createElement('li');
+    empty.className = 'vocab-empty';
+    empty.textContent = t('vocabEmptyTodo');
+    ui.vocabList.append(empty);
+    return;
+  }
+
+  for (const item of list) {
+    const key = item.word.toLowerCase();
+    const isLearned = learnedSet.has(key);
+    const isMasked = vocabHideMeanings && !peekedWords.has(key);
+
+    const li = document.createElement('li');
+    li.className = 'vocab-card' + (isLearned ? ' learned' : '');
+
+    const top = document.createElement('div');
+    top.className = 'vocab-card-top';
+
+    const left = document.createElement('div');
+    left.innerHTML = `<span class="vocab-word">${escapeHtml(item.word)}</span><span class="vocab-pos">${escapeHtml(item.pos)}</span>`;
+
+    const checkBtn = document.createElement('button');
+    checkBtn.type = 'button';
+    checkBtn.className = 'vocab-check';
+    checkBtn.textContent = isLearned ? t('vocabLearned') : '✓';
+    checkBtn.onclick = (e) => {
+      e.stopPropagation();
+      if (learnedSet.has(key)) learnedSet.delete(key);
+      else learnedSet.add(key);
+      saveLearned();
+      renderVocabModal();
+    };
+    top.append(left, checkBtn);
+
+    const meaning = document.createElement('div');
+    meaning.className = 'vocab-meaning' + (isMasked ? ' masked' : '');
+    meaning.textContent = isMasked ? t('vocabTapPeek') : item.ko;
+
+    const phrase = document.createElement('div');
+    phrase.className = 'vocab-phrase';
+    phrase.textContent = item.phrase;
+
+    li.onclick = () => {
+      if (!vocabHideMeanings) return;
+      if (peekedWords.has(key)) peekedWords.delete(key);
+      else peekedWords.add(key);
+      renderVocabModal();
+    };
+
+    li.append(top, meaning, phrase);
+    ui.vocabList.append(li);
+  }
+}
+
+function openVocabModal() {
+  if (vocabOpen) return;
+  vocabOpen = true;
+  flowBeforeVocab = flow;
+  if (flow === 'playing') pause(true);
+  ui.vocabModal.hidden = false;
+  renderVocabModal();
+  ui.closeVocab.focus();
+}
+
+function closeVocabModal() {
+  if (!vocabOpen) return;
+  vocabOpen = false;
+  ui.vocabModal.hidden = true;
+  if (flowBeforeVocab === 'playing' && flow === 'paused') pause(false);
+  flowBeforeVocab = null;
 }
 
 const roles = ['sky', 'surface', 'ink', 'accent', 'on-accent', 'danger', 'success', 'mid', 'night', 'ground'];
@@ -381,9 +516,13 @@ function draw(now) {
     document.documentElement.dataset.gaState = flow;
 
     text($('#mast h1'), t('title'));
-    text(ui.tierPill, S.tier === 1 ? t('tier0') : t('tier1'));
-    ui.tierPill.dataset.tier = String(S.tier === 1 ? 0 : 1);
-    text(ui.tierToggle, S.tier === 1 ? t('tier1') : t('tier0'));
+    text(ui.tierPill, tierName(S.tier));
+    ui.tierPill.dataset.tier = String(S.tier);
+    text(ui.tierToggle, tierName(nextTierId(S.tier)));
+    text(ui.openVocab, t('vocabBtn'));
+    text(ui.readyVocab, t('vocabBtn'));
+    text(ui.endVocab, t('vocabBtn'));
+    text(ui.menuVocab, t('vocabBtn'));
     text($('#mast .goal'), t('goal', S));
     text(ui.pause, t('pause'));
     text(ui.locale, t('language'));
@@ -400,8 +539,11 @@ function draw(now) {
     text(ui.tier0Desc, t('tier0Desc'));
     text(ui.tier1Title, t('tier1'));
     text(ui.tier1Desc, t('tier1Desc'));
+    text(ui.tier2Title, t('tier2'));
+    text(ui.tier2Desc, t('tier2Desc'));
     ui.pickTier0.setAttribute('aria-checked', String(S.tier === 1));
-    ui.pickTier1.setAttribute('aria-checked', String(S.tier !== 1));
+    ui.pickTier1.setAttribute('aria-checked', String(S.tier === 2));
+    ui.pickTier2.setAttribute('aria-checked', String(S.tier === 3));
 
     // Pause / End labels
     text($('#menu h2'), t('paused'));
@@ -439,15 +581,16 @@ function draw(now) {
     renderRulingBar(S, status);
     renderTray(S, new Set(G.legalActions().map((a) => a.id)));
 
-    ui.objects.inert = flow !== 'playing' || status !== 'playing';
+    ui.objects.inert = flow !== 'playing' || status !== 'playing' || vocabOpen;
     ui.end.hidden = status === 'playing';
-    ui.menu.hidden = flow !== 'paused';
+    ui.menu.hidden = flow !== 'paused' || vocabOpen;
     ui.ready.hidden = flow !== 'ready';
     ui.pause.hidden = flow !== 'playing';
     ui.endReset.hidden = flow !== 'ended';
     ui.stage.dataset.status = status;
 
     if (status !== 'playing') renderEndScreen(S, status);
+    if (vocabOpen) renderVocabModal();
   }
 
   if (layout && palette && S) {
@@ -502,15 +645,28 @@ function selectTier(tier, startImmediately = false) {
 
 ui.pickTier0.onclick = () => selectTier(1, false);
 ui.pickTier1.onclick = () => selectTier(2, false);
+ui.pickTier2.onclick = () => selectTier(3, false);
 ui.tierToggle.onclick = () => {
-  const nextTier = kernel.S.tier === 1 ? 2 : 1;
   seed = (seed + 1) >>> 0;
-  selectTier(nextTier, flow === 'playing');
+  selectTier(nextTierId(kernel.S.tier), flow === 'playing');
 };
 ui.endSwitchTier.onclick = () => {
-  const nextTier = kernel.S.tier === 1 ? 2 : 1;
   seed = (seed + 1) >>> 0;
-  selectTier(nextTier, true);
+  selectTier(nextTierId(kernel.S.tier), true);
+};
+
+ui.openVocab.onclick = openVocabModal;
+ui.readyVocab.onclick = openVocabModal;
+ui.endVocab.onclick = openVocabModal;
+ui.menuVocab.onclick = openVocabModal;
+ui.closeVocab.onclick = closeVocabModal;
+ui.vtabShift.onclick = () => { vocabTab = 'shift'; renderVocabModal(); };
+ui.vtabAll.onclick = () => { vocabTab = 'all'; renderVocabModal(); };
+ui.vtabTodo.onclick = () => { vocabTab = 'todo'; renderVocabModal(); };
+ui.vocabHideToggle.onclick = () => {
+  vocabHideMeanings = !vocabHideMeanings;
+  peekedWords.clear();
+  renderVocabModal();
 };
 
 ui.locale.onclick = () => {
@@ -536,7 +692,6 @@ function start() {
   flow = 'playing';
   dirty = true;
   draw(lastTime);
-  ui.objects.querySelector('button')?.focus();
 }
 
 function pause(next) {
@@ -554,7 +709,7 @@ function pause(next) {
   flow = next ? 'paused' : 'playing';
   dirty = true;
   draw(lastTime);
-  (paused ? ui.resume : ui.pause).focus();
+  if (!vocabOpen) (paused ? ui.resume : ui.pause).focus();
 }
 
 function restart() {
@@ -589,9 +744,11 @@ ui.reset.onclick = ui.endReset.onclick = resetToReady;
 document.addEventListener('keydown', (event) => {
   if (event.repeat || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === 'Escape') {
+    if (vocabOpen) { closeVocabModal(); return; }
     if (flow === 'playing' || flow === 'paused') pause(flow === 'playing');
     return;
   }
+  if (vocabOpen) return;
   if (flow === 'ready' && (event.key === 'Enter' || event.key === ' ')) {
     event.preventDefault();
     start();

@@ -2,7 +2,7 @@
 <html lang="ko" data-pack="ink-and-paper">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>교정 데스크 · Proof Desk</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style-pack/entry.css" data-ga-style>
@@ -14,39 +14,42 @@
     <canvas aria-hidden="true"></canvas>
     <div id="scenery"></div>
 
-    <header id="mast">
-      <div class="mast-top">
-        <div class="mast-brand">
-          <h1 data-ga-copy="title"></h1>
-          <span id="tier-pill" class="tier-pill"></span>
+    <div id="app-layout">
+      <header id="mast">
+        <div class="mast-top">
+          <div class="mast-brand">
+            <h1 data-ga-copy="title"></h1>
+            <span id="tier-pill" class="tier-pill"></span>
+          </div>
+          <div id="settings" data-ga-hud>
+            <button type="button" class="ga-button setting vocab-btn" id="open-vocab"></button>
+            <button type="button" class="ga-button setting" id="tier-toggle"></button>
+            <button type="button" class="ga-button setting" data-ga-locale-switch id="locale"></button>
+            <button type="button" class="ga-button setting" id="sound"></button>
+            <button type="button" class="ga-button setting" data-ga-ui="pause" id="pause"></button>
+          </div>
         </div>
-        <div id="settings" data-ga-hud>
-          <button type="button" class="ga-button setting" id="tier-toggle"></button>
-          <button type="button" class="ga-button setting" data-ga-locale-switch id="locale"></button>
-          <button type="button" class="ga-button setting" id="sound"></button>
-          <button type="button" class="ga-button setting" data-ga-ui="pause" id="pause"></button>
-        </div>
-      </div>
-      <p class="goal" data-ga-goal></p>
-      <div id="stats" data-ga-hud="critical"></div>
-    </header>
+        <p class="goal" data-ga-goal></p>
+        <div id="stats" data-ga-hud="critical"></div>
+      </header>
 
-    <section id="desk-stage" aria-live="polite">
-      <article id="manuscript" class="manuscript" hidden>
-        <div class="sheet-top">
-          <span id="sheet-part" class="sheet-tag"></span>
-          <span id="sheet-dept" class="sheet-dept"></span>
-          <span id="sheet-serial" class="sheet-serial"></span>
-        </div>
-        <div id="sheet-meta" class="sheet-meta"></div>
-        <div id="sheet-body" class="sheet-body"></div>
-        <div id="sheet-clue" class="sheet-clue" hidden></div>
-        <div id="stamp-seal" class="stamp-seal" aria-hidden="true"></div>
-      </article>
+      <section id="desk-stage" aria-live="polite">
+        <article id="manuscript" class="manuscript" hidden>
+          <div class="sheet-top">
+            <span id="sheet-part" class="sheet-tag"></span>
+            <span id="sheet-dept" class="sheet-dept"></span>
+            <span id="sheet-serial" class="sheet-serial"></span>
+          </div>
+          <div id="sheet-meta" class="sheet-meta"></div>
+          <div id="sheet-body" class="sheet-body"></div>
+          <div id="sheet-clue" class="sheet-clue" hidden></div>
+          <div id="stamp-seal" class="stamp-seal" aria-hidden="true"></div>
+        </article>
 
-      <div id="ruling-bar" class="ruling-bar" data-ga-feedback hidden></div>
-      <div id="objects" class="tray-area"></div>
-    </section>
+        <div id="ruling-bar" class="ruling-bar" data-ga-feedback hidden></div>
+        <div id="objects" class="tray-area"></div>
+      </section>
+    </div>
 
     <div id="news" class="ga-toast" aria-live="polite" hidden></div>
 
@@ -55,18 +58,25 @@
       <h2 id="ready-title" data-ga-copy="title"></h2>
       <p id="ready-subtitle" class="shop-subtitle"></p>
       <p class="goal" data-ga-goal></p>
-      <div class="tier-picker" role="radiogroup" aria-label="Target Difficulty">
-        <button type="button" class="tier-card" data-tier="0" id="pick-tier-0">
+      <div class="tier-picker" role="radiogroup" aria-label="Target Mode">
+        <button type="button" class="tier-card" data-tier="1" id="pick-tier-0">
           <strong id="tier-0-title"></strong>
           <small id="tier-0-desc"></small>
         </button>
-        <button type="button" class="tier-card" data-tier="1" id="pick-tier-1">
+        <button type="button" class="tier-card" data-tier="2" id="pick-tier-1">
           <strong id="tier-1-title"></strong>
           <small id="tier-1-desc"></small>
         </button>
+        <button type="button" class="tier-card tier-vocab" data-tier="3" id="pick-tier-2">
+          <strong id="tier-2-title"></strong>
+          <small id="tier-2-desc"></small>
+        </button>
       </div>
       <p id="rules"></p>
-      <button type="button" class="ga-button" data-primary data-ga-ui="start" id="start"></button>
+      <div class="ready-actions">
+        <button type="button" class="ga-button" data-primary data-ga-ui="start" id="start"></button>
+        <button type="button" class="ga-button" id="ready-vocab"></button>
+      </div>
     </section>
 
     <section id="end" class="ga-menu end-panel" hidden>
@@ -91,6 +101,7 @@
       <ol id="run-history" data-ga-history></ol>
       <div class="end-actions">
         <button type="button" class="ga-button" data-primary data-ga-ui="restart" id="restart"></button>
+        <button type="button" class="ga-button" id="end-vocab"></button>
         <button type="button" class="ga-button" id="end-switch-tier"></button>
         <button type="button" class="ga-button" data-ga-ui="reset" id="end-reset" hidden></button>
       </div>
@@ -100,8 +111,28 @@
       <h2></h2>
       <div class="menu-actions">
         <button type="button" class="ga-button" data-ga-ui="resume" id="resume"></button>
+        <button type="button" class="ga-button" id="menu-vocab"></button>
         <button type="button" class="ga-button" data-ga-ui="reset" id="reset"></button>
       </div>
+    </section>
+
+    <section id="vocab-modal" class="ga-menu vocab-panel" role="dialog" aria-modal="true" aria-labelledby="vocab-title" hidden>
+      <div class="vocab-head">
+        <div>
+          <h2 id="vocab-title"></h2>
+          <p id="vocab-progress" class="vocab-progress"></p>
+        </div>
+        <button type="button" class="ga-button vocab-close" id="close-vocab"></button>
+      </div>
+      <div class="vocab-controls">
+        <div class="vocab-tabs" role="tablist">
+          <button type="button" class="vocab-tab" data-vtab="shift" id="vtab-shift"></button>
+          <button type="button" class="vocab-tab" data-vtab="all" id="vtab-all"></button>
+          <button type="button" class="vocab-tab" data-vtab="todo" id="vtab-todo"></button>
+        </div>
+        <button type="button" class="ga-button vocab-hide-btn" id="vocab-hide-toggle"></button>
+      </div>
+      <ul id="vocab-list" class="vocab-list"></ul>
     </section>
   </main>
   <script src="ga-kernel.js"></script>
