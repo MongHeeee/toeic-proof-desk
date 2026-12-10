@@ -1,10 +1,10 @@
-// Proof Desk — Pure deterministic TOEIC RC Part 5 & Part 6 rules engine.
+// Proof Desk v0.2.0 — Pure deterministic long-form TOEIC RC Part 6 & Part 7 rules engine.
 // Runs identically in browser (window.__GA__) and headless Node VM (ga env).
 (() => {
   const TIERS = [
-    { id: 0, label: 'Warmup', deckTier: 0, docs: 10, target: 2, time: 28, maxClaims: 9 },
-    { id: 1, label: '600-700', deckTier: 0, docs: 10, target: 8, time: 24, maxClaims: 3 },
-    { id: 2, label: '750-850', deckTier: 1, docs: 10, target: 9, time: 20, maxClaims: 3 },
+    { id: 0, label: 'Warmup', deckTier: 0, docs: 12, target: 3, time: 34, maxClaims: 10 },
+    { id: 1, label: '600-700', deckTier: 0, docs: 12, target: 9, time: 28, maxClaims: 3 },
+    { id: 2, label: '750-850', deckTier: 1, docs: 12, target: 10, time: 24, maxClaims: 3 },
   ];
 
   const config = {
@@ -18,16 +18,19 @@
     rules: ['K1', 'K2', 'K3', 'K4', 'K5'],
   };
 
-  // 48 authored TOEIC RC Part 5 & Part 6 items: 24 for Tier 0 (600-700), 24 for Tier 1 (750-850).
+  // 30 full multi-sentence TOEIC RC Part 6 & Part 7 business memos/emails:
+  // 15 for Tier 0 (600-700 기초) + 15 for Tier 1 (750-850 실전), 3 per rule K1..K5 per tier.
   const BANK = [
-    // ==================== TIER 0 (600-700 기초) ====================
-    // K1: Word Form / POS Slot (5)
+    // ==================== TIER 0 (600-700 기초 · Long Passages) ====================
+    // K1: Word Form & POS Slot (3)
     {
-      id: 't0-k1-01', tier: 0, rule: 'K1', part: 'part5', dept: 'HR MEMO',
-      before: 'Please submit your signed ',
-      after: ' to the payroll office before Friday afternoon.',
+      id: 't0-k1-01', tier: 0, rule: 'K1', part: 'part6', dept: 'HR MEMO',
+      meta: 'TO: All Staff  ·  FROM: Payroll Office  ·  RE: Annual Transit Stipend',
+      before: 'Beginning next month, Alder Publishing will expand its commuter benefit program to cover regional rail passes as well as subway cards. Eligible employees may claim up to $140 per month for work-related travel. To enroll for the May billing cycle, please submit your signed ',
+      after: ' to the payroll office before 5:00 P.M. this Friday. Late forms will still be accepted, but reimbursements will begin in June instead.',
       highlight: 'your signed',
-      clueKo: '소유격 + 분사 뒤 → 명사 자리', clueEn: 'After determiner + participle → Noun slot',
+      clueKo: '소유격(your) + 분사(signed) 뒤 목적어 → 명사 자리',
+      clueEn: 'Object slot after "your signed" → Noun required',
       obsCue: { rule: 'K1', need: 'noun' },
       choices: [
         { word: 'application', feat: { pos: 'noun' }, ok: true },
@@ -35,15 +38,17 @@
         { word: 'applicable', feat: { pos: 'adj' } },
         { word: 'applicably', feat: { pos: 'adv' } },
       ],
-      noteKo: '소유격(your)과 형용사적 분사(signed) 뒤 목적어 자리에는 명사 application이 와야 합니다.',
-      noteEn: 'The object slot after "your signed" requires the noun "application".',
+      noteKo: '소유격(your)과 형용사적 분사(signed) 뒤 목적어 자리에는 명사 application이 필요합니다.',
+      noteEn: 'After determiner "your signed", the direct object slot requires the noun "application".',
     },
     {
-      id: 't0-k1-02', tier: 0, rule: 'K1', part: 'part5', dept: 'CLIENT EMAIL',
-      before: 'The logistics team responded ',
-      after: ' to the supplier inquiry about delayed crates.',
+      id: 't0-k1-02', tier: 0, rule: 'K1', part: 'part6', dept: 'CLIENT EMAIL',
+      meta: 'TO: M. Lin, Harbor Books  ·  FROM: Fulfillment Desk  ·  RE: Order #4812',
+      before: 'Thank you for letting us know that two pallets of hardcover catalogs arrived with damp outer wrapping yesterday morning. As soon as your warehouse photos reached our desk, our logistics team responded ',
+      after: ' to arrange a replacement shipment at no extra cost. A courier van is scheduled to deliver the fresh boxes by 10:30 A.M. tomorrow and collect the damaged cartons at the same time.',
       highlight: 'responded',
-      clueKo: '완전자동사 수식 → 부사 자리', clueEn: 'Modifies intransitive verb → Adverb slot',
+      clueKo: '동사(responded) 뒤 수식 → 부사 자리',
+      clueEn: 'Modifies the verb "responded" → Adverb required',
       obsCue: { rule: 'K1', need: 'adv' },
       choices: [
         { word: 'promptly', feat: { pos: 'adv' }, ok: true },
@@ -51,15 +56,17 @@
         { word: 'promptness', feat: { pos: 'noun' } },
         { word: 'prompted', feat: { pos: 'verb' } },
       ],
-      noteKo: '동사 responded를 수식하는 자리이므로 부사 promptly가 정답입니다.',
+      noteKo: '자동사 responded를 수식하는 자리이므로 부사 promptly(신속하게)가 정답입니다.',
       noteEn: 'Use the adverb "promptly" to modify the verb "responded".',
     },
     {
-      id: 't0-k1-03', tier: 0, rule: 'K1', part: 'part5', dept: 'SAFETY NOTICE',
-      before: 'Wearing an identification badge is ',
-      after: ' for all visitors entering the printing floor.',
+      id: 't0-k1-03', tier: 0, rule: 'K1', part: 'part6', dept: 'SAFETY NOTICE',
+      meta: 'TO: Plant Visitors & Contractors  ·  FROM: Operations  ·  RE: Press Floor Access',
+      before: 'Over the past quarter, our bindery and offset press rooms have installed faster paper feeders and automated cutting lines. Because heavy pallets move continuously between loading bays, wearing a high-visibility identification badge is ',
+      after: ' for all visitors entering the printing floor. Temporary passes can be collected from the security desk in the main lobby upon presenting a photo ID.',
       highlight: 'is',
-      clueKo: 'be동사 보어 → 형용사 자리', clueEn: 'Subject complement after "is" → Adjective slot',
+      clueKo: 'be동사(is) 뒤 주격보어 → 형용사 자리',
+      clueEn: 'Subject complement after linking verb "is" → Adjective',
       obsCue: { rule: 'K1', need: 'adj' },
       choices: [
         { word: 'mandatory', feat: { pos: 'adj' }, ok: true },
@@ -67,49 +74,19 @@
         { word: 'mandatorily', feat: { pos: 'adv' } },
         { word: 'mandating', feat: { pos: 'verb' } },
       ],
-      noteKo: 'be동사(is) 뒤에서 주어를 설명하는 주격보어 자리이므로 형용사 mandatory가 필요합니다.',
-      noteEn: 'After the linking verb "is", the complement requires the adjective "mandatory".',
-    },
-    {
-      id: 't0-k1-04', tier: 0, rule: 'K1', part: 'part5', dept: 'FINANCE BRIEF',
-      before: 'Ms. Park will ',
-      after: ' the quarterly expense receipts during tomorrow morning’s audit.',
-      highlight: 'will',
-      clueKo: '조동사 will 뒤 → 동사원형 자리', clueEn: 'After modal "will" → Base verb slot',
-      obsCue: { rule: 'K1', need: 'verb' },
-      choices: [
-        { word: 'verify', feat: { pos: 'verb' }, ok: true },
-        { word: 'verification', feat: { pos: 'noun' } },
-        { word: 'verifiable', feat: { pos: 'adj' } },
-        { word: 'verifiably', feat: { pos: 'adv' } },
-      ],
-      noteKo: '조동사 will 뒤에는 본동사 원형(verify)이 와야 합니다.',
-      noteEn: 'Modal "will" must be followed by a base verb ("verify").',
-    },
-    {
-      id: 't0-k1-05', tier: 0, rule: 'K1', part: 'part5', dept: 'MARKETING MEMO',
-      before: 'Our newest ink cartridge delivers ',
-      after: ' color consistency across recycled paper stocks.',
-      highlight: 'color consistency',
-      clueKo: '명사구 앞 수식 → 형용사 자리', clueEn: 'Before noun phrase → Adjective slot',
-      obsCue: { rule: 'K1', need: 'adj' },
-      choices: [
-        { word: 'exceptional', feat: { pos: 'adj' }, ok: true },
-        { word: 'exception', feat: { pos: 'noun' } },
-        { word: 'exceptionally', feat: { pos: 'adv' } },
-        { word: 'excepted', feat: { pos: 'verb' } },
-      ],
-      noteKo: '명사구 color consistency를 앞에서 꾸미므로 형용사 exceptional이 와야 합니다.',
-      noteEn: 'An adjective ("exceptional") is needed before the noun phrase "color consistency".',
+      noteKo: 'be동사(is) 뒤에서 주어를 설명하는 주격보어 자리이므로 형용사 mandatory(필수적인)가 필요합니다.',
+      noteEn: 'After linking verb "is", the subject complement requires the adjective "mandatory".',
     },
 
-    // K2: Subject-Verb Agreement, Voice & Tense (5)
+    // K2: Subject-Verb Agreement, Voice & Tense (3)
     {
-      id: 't0-k2-01', tier: 0, rule: 'K2', part: 'part5', dept: 'OPS REPORT',
-      before: 'The schedule of regional workshops ',
-      after: ' posted on the staff portal every Monday.',
-      highlight: 'The schedule',
-      clueKo: '핵심 주어 The schedule(단수) + 수동태', clueEn: 'Head subject "schedule" (singular) + passive',
+      id: 't0-k2-01', tier: 0, rule: 'K2', part: 'part6', dept: 'TRAINING NOTICE',
+      meta: 'TO: Branch Coordinators  ·  FROM: Learning & Dev  ·  RE: Spring Workshops',
+      before: 'This spring we are offering hands-on sessions covering spreadsheet automation, client correspondence, and quality assurance. Sessions are held in small groups so every attendee can practice on a workstation. The updated schedule of regional workshops ',
+      after: ' posted on the staff portal every Monday morning at 8:00 A.M. Please remind new hires to reserve a seat at least three days in advance.',
+      highlight: 'The updated schedule ... every Monday morning',
+      clueKo: '핵심 주어 The updated schedule(단수) + every Monday(현재 수동)',
+      clueEn: 'Head noun "schedule" (singular) + recurring habit → Present passive',
       obsCue: { rule: 'K2', need: 'sg-pres' },
       choices: [
         { word: 'is', feat: { agr: 'sg-pres' }, ok: true },
@@ -117,15 +94,17 @@
         { word: 'were', feat: { agr: 'pl-past' } },
         { word: 'being', feat: { agr: 'nonfinite' } },
       ],
-      noteKo: '전치사구(of regional workshops)를 빼면 진짜 주어는 단수 The schedule이므로 단수동사 is가 맞습니다.',
-      noteEn: 'Ignore "of regional workshops": singular subject "The schedule" takes singular "is".',
+      noteKo: '전치사구(of regional workshops)를 빼면 단수 주어 The updated schedule이고, 반복 습관(every Monday)이므로 단수 현재 is가 맞습니다.',
+      noteEn: 'Ignore "of regional workshops": singular subject "schedule" with "every Monday" takes "is".',
     },
     {
-      id: 't0-k2-02', tier: 0, rule: 'K2', part: 'part5', dept: 'DISPATCH NOTE',
-      before: 'All damaged parcels ',
-      after: ' by the warehouse supervisor yesterday afternoon.',
-      highlight: 'by the warehouse supervisor yesterday',
-      clueKo: '목적어 없음 + by 행위자 + yesterday → 과거 수동태', clueEn: '"by" agent + "yesterday" → Past passive',
+      id: 't0-k2-02', tier: 0, rule: 'K2', part: 'part6', dept: 'DISPATCH REPORT',
+      meta: 'TO: Quality Control  ·  FROM: East Depot  ·  RE: Storm Damage Audit',
+      before: 'Heavy rain flooded the exterior loading dock shortly after Truck #14 unloaded its afternoon run. To verify whether moisture reached any boxed textbooks, all damp parcels ',
+      after: ' by the warehouse supervisor yesterday afternoon before leaving the bay. Fortunately, the inner plastic liners protected the books, and every single title passed final inspection.',
+      highlight: 'by the warehouse supervisor yesterday afternoon',
+      clueKo: '복수 주어 + by 행위자 + yesterday → 과거 수동태',
+      clueEn: 'Plural subject + "by" agent + "yesterday" → Past passive',
       obsCue: { rule: 'K2', need: 'pl-past-pass' },
       choices: [
         { word: 'were inspected', feat: { agr: 'pl-past-pass' }, ok: true },
@@ -133,15 +112,17 @@
         { word: 'have inspected', feat: { agr: 'perf-act' } },
         { word: 'was inspected', feat: { agr: 'sg-past-pass' } },
       ],
-      noteKo: '복수 주어 All damaged parcels가 점검을 "받은" 대상(by ~)이고 과거 시점 yesterday이므로 were inspected가 정답입니다.',
-      noteEn: 'Plural subject + "by" agent + "yesterday" requires past passive "were inspected".',
+      noteKo: '복수 주어 all damp parcels가 점검을 "받은" 수동 관계(by ~)이고 과거 시점 yesterday이므로 were inspected가 정답입니다.',
+      noteEn: 'Plural subject + "by" agent + past marker "yesterday" requires "were inspected".',
     },
     {
-      id: 't0-k2-03', tier: 0, rule: 'K2', part: 'part5', dept: 'HR UPDATE',
-      before: 'Since last October, the design studio ',
-      after: ' four new packaging lines for export.',
+      id: 't0-k2-03', tier: 0, rule: 'K2', part: 'part6', dept: 'DESIGN UPDATE',
+      meta: 'TO: Retail Partners  ·  FROM: Product Studio  ·  RE: Eco Packaging Line',
+      before: 'Retailers across Europe and East Asia have asked for lighter retail cartons that lower shipping emissions without sacrificing shelf durability. Since last October, our design studio ',
+      after: ' four recycled-board packaging lines specifically for international export orders. Sample kits are now available to request through your regional account representative.',
       highlight: 'Since last October',
-      clueKo: 'Since + 과거 시점 → 현재완료 시제', clueEn: '"Since + past point" → Present perfect',
+      clueKo: 'Since + 과거 시점 → 현재완료 능동태',
+      clueEn: '"Since + past point" + direct object → Present perfect active',
       obsCue: { rule: 'K2', need: 'sg-perf-act' },
       choices: [
         { word: 'has launched', feat: { agr: 'sg-perf-act' }, ok: true },
@@ -149,49 +130,19 @@
         { word: 'will launch', feat: { agr: 'fut-act' } },
         { word: 'launching', feat: { agr: 'nonfinite' } },
       ],
-      noteKo: 'Since + 과거 시점은 현재까지 이어지는 동작을 나타내므로 현재완료 has launched를 씁니다.',
-      noteEn: '"Since last October" pairs with present perfect "has launched".',
-    },
-    {
-      id: 't0-k2-04', tier: 0, rule: 'K2', part: 'part5', dept: 'PRESS NOTICE',
-      before: 'Each press operator ',
-      after: ' to log ink consumption before ending the shift.',
-      highlight: 'Each press operator',
-      clueKo: 'Each + 단수명사 → 단수 동사', clueEn: '"Each + singular noun" → Singular verb',
-      obsCue: { rule: 'K2', need: 'sg-pres-pass' },
-      choices: [
-        { word: 'is required', feat: { agr: 'sg-pres-pass' }, ok: true },
-        { word: 'are required', feat: { agr: 'pl-pres-pass' } },
-        { word: 'require', feat: { agr: 'pl-pres-act' } },
-        { word: 'requiring', feat: { agr: 'nonfinite' } },
-      ],
-      noteKo: 'Each + 단수명사는 항상 단수 취급하며, "요구받다"의 수동 의미이므로 is required가 맞습니다.',
-      noteEn: '"Each" always takes a singular verb; passive "is required" fits "to log".',
-    },
-    {
-      id: 't0-k2-05', tier: 0, rule: 'K2', part: 'part5', dept: 'SALES MEMO',
-      before: 'The board of directors ',
-      after: ' the revised travel budget at next Tuesday’s meeting.',
-      highlight: 'next Tuesday’s meeting',
-      clueKo: '미래 시점 + 목적어(budget) → 미래 능동태', clueEn: 'Future marker + object → Future active',
-      obsCue: { rule: 'K2', need: 'fut-act' },
-      choices: [
-        { word: 'will review', feat: { agr: 'fut-act' }, ok: true },
-        { word: 'will be reviewed', feat: { agr: 'fut-pass' } },
-        { word: 'reviewed', feat: { agr: 'past-act' } },
-        { word: 'reviewing', feat: { agr: 'nonfinite' } },
-      ],
-      noteKo: '미래 시점(next Tuesday)이며 뒤에 목적어(the revised travel budget)가 있으므로 능동 미래 will review가 정답입니다.',
-      noteEn: 'Future time marker with direct object "the revised travel budget" needs active "will review".',
+      noteKo: 'Since last October는 과거부터 현재까지의 지속/완료를 나타내므로 단수 주어에 맞는 현재완료 has launched를 씁니다.',
+      noteEn: '"Since last October" pairs with present perfect "has launched" (with direct object).',
     },
 
-    // K3: Conjunction vs. Preposition (5)
+    // K3: Conjunction vs. Preposition (3)
     {
-      id: 't0-k3-01', tier: 0, rule: 'K3', part: 'part5', dept: 'LOGISTICS MEMO',
-      before: '',
-      after: ' the sudden rainstorm, all courier vans arrived on time.',
+      id: 't0-k3-01', tier: 0, rule: 'K3', part: 'part6', dept: 'LOGISTICS MEMO',
+      meta: 'TO: Regional Managers  ·  FROM: Fleet Dispatch  ·  RE: Weekly Delivery Summary',
+      before: 'Strong coastal winds slowed highway traffic along Route 9 throughout Wednesday morning, forcing several freight companies to postpone morning drop-offs. ',
+      after: ' the sudden rainstorm, all twelve of our courier vans reached their bookstore destinations ahead of schedule. We appreciate the extra planning our drivers put into choosing inland bypass roads.',
       highlight: 'the sudden rainstorm,',
-      clueKo: '명사구(동사 없음) 앞 → 전치사 자리', clueEn: 'Before noun phrase (no verb) → Preposition',
+      clueKo: '동사 없는 명사구(the sudden rainstorm) 앞 → 양보 전치사',
+      clueEn: 'Before noun phrase (no verb) → Concessive preposition',
       obsCue: { rule: 'K3', need: 'prep-concessive' },
       choices: [
         { word: 'Despite', feat: { cat: 'prep-concessive' }, ok: true },
@@ -199,31 +150,17 @@
         { word: 'Even though', feat: { cat: 'conj-concessive' } },
         { word: 'Whereas', feat: { cat: 'conj-contrast' } },
       ],
-      noteKo: '빈칸 뒤에 동사 없이 명사구(the sudden rainstorm)만 오므로 전치사 Despite가 정답입니다.',
-      noteEn: '"The sudden rainstorm" is a noun phrase, so use preposition "Despite" (not "Although").',
+      noteKo: '빈칸 뒤에 동사 없는 명사구(the sudden rainstorm)만 오므로 전치사 Despite가 정답입니다.',
+      noteEn: '"The sudden rainstorm" is a noun phrase, so use preposition "Despite" rather than "Although".',
     },
     {
-      id: 't0-k3-02', tier: 0, rule: 'K3', part: 'part5', dept: 'FACILITIES',
-      before: 'Visitors must remain in the lobby ',
-      after: ' the fire alarm inspection.',
-      highlight: 'the fire alarm inspection',
-      clueKo: '기간 명사구 앞 → 전치사 during', clueEn: 'Before event noun phrase → Preposition "during"',
-      obsCue: { rule: 'K3', need: 'prep-time' },
-      choices: [
-        { word: 'during', feat: { cat: 'prep-time' }, ok: true },
-        { word: 'while', feat: { cat: 'conj-time' } },
-        { word: 'when', feat: { cat: 'conj-time' } },
-        { word: 'until', feat: { cat: 'prep-limit' } },
-      ],
-      noteKo: '행사/기간 명사구(the fire alarm inspection) 앞에는 전치사 during을 씁니다. while/when 뒤에는 절이 옵니다.',
-      noteEn: 'Use preposition "during" before a noun phrase like "the fire alarm inspection".',
-    },
-    {
-      id: 't0-k3-03', tier: 0, rule: 'K3', part: 'part5', dept: 'SERVICE NOTICE',
-      before: 'The shipment was rerouted ',
-      after: ' the coastal highway was closed for repairs.',
+      id: 't0-k3-02', tier: 0, rule: 'K3', part: 'part6', dept: 'SERVICE NOTICE',
+      meta: 'TO: Freight Clients  ·  FROM: Customer Care  ·  RE: Route Advisory #22',
+      before: 'Customers awaiting deliveries in the southern valley may notice a slight update on their live tracking pages this morning. Our overnight freight truck was rerouted via the northern bridge ',
+      after: ' the coastal highway was closed for emergency surface repairs. All scheduled morning drop-offs are still expected to arrive before 2:00 P.M.',
       highlight: 'the coastal highway was closed',
-      clueKo: '주어 + 동사(절) 앞 → 이유 접속사', clueEn: 'Before full clause (S+V) → Causal conjunction',
+      clueKo: '주어 + 동사(절) 앞 → 이유 접속사',
+      clueEn: 'Before full clause (S+V) → Causal conjunction',
       obsCue: { rule: 'K3', need: 'conj-cause' },
       choices: [
         { word: 'because', feat: { cat: 'conj-cause' }, ok: true },
@@ -231,31 +168,17 @@
         { word: 'due to', feat: { cat: 'prep-cause' } },
         { word: 'owing to', feat: { cat: 'prep-cause' } },
       ],
-      noteKo: '빈칸 뒤에 주어(the coastal highway) + 동사(was closed) 절이 이어지므로 접속사 because가 정답입니다.',
+      noteKo: '빈칸 뒤에 주어(the coastal highway) + 동사(was closed) 완전한 절이 이어지므로 접속사 because가 정답입니다.',
       noteEn: 'A full clause ("the coastal highway was closed") requires conjunction "because".',
     },
     {
-      id: 't0-k3-04', tier: 0, rule: 'K3', part: 'part5', dept: 'POLICY BRIEF',
-      before: 'Invoices cannot be paid ',
-      after: ' the department head signs the voucher.',
-      highlight: 'the department head signs',
-      clueKo: '부정 조건 절(S+V) → 접속사 unless', clueEn: 'Before negative condition clause → "unless"',
-      obsCue: { rule: 'K3', need: 'conj-cond-neg' },
-      choices: [
-        { word: 'unless', feat: { cat: 'conj-cond-neg' }, ok: true },
-        { word: 'without', feat: { cat: 'prep-neg' } },
-        { word: 'except for', feat: { cat: 'prep-excl' } },
-        { word: 'besides', feat: { cat: 'prep-add' } },
-      ],
-      noteKo: '"~하지 않는 한" 의미로 뒤에 주어+동사 절을 이끄는 조건 접속사 unless가 맞습니다.',
-      noteEn: 'Conjunction "unless" introduces the conditional clause "the department head signs...".',
-    },
-    {
-      id: 't0-k3-05', tier: 0, rule: 'K3', part: 'part5', dept: 'OFFICE MEMO',
-      before: 'Staff members may park in Lot B ',
-      after: ' the main garage undergoes resurfacing.',
+      id: 't0-k3-03', tier: 0, rule: 'K3', part: 'part6', dept: 'FACILITIES MEMO',
+      meta: 'TO: All Building Tenants  ·  FROM: Property Office  ·  RE: Parking Garage Work',
+      before: 'Contractors will begin sealing the concrete deck on Levels 2 and 3 of the main parking garage next Monday at 7:00 A.M. To avoid paint fumes and heavy machinery, staff members may park free of charge in Lot B ',
+      after: ' the main garage undergoes resurfacing. Normal badge entry to the indoor garage will resume at 6:00 A.M. on Friday.',
       highlight: 'the main garage undergoes',
-      clueKo: '주어 + 동사(절) 동시 진행 → 접속사 while', clueEn: 'Before ongoing clause (S+V) → Conjunction "while"',
+      clueKo: '주어 + 동사(절) 동시 기간 → 접속사 while',
+      clueEn: 'Before ongoing clause (S+V) → Conjunction "while"',
       obsCue: { rule: 'K3', need: 'conj-time' },
       choices: [
         { word: 'while', feat: { cat: 'conj-time' }, ok: true },
@@ -263,17 +186,55 @@
         { word: 'within', feat: { cat: 'prep-range' } },
         { word: 'throughout', feat: { cat: 'prep-time' } },
       ],
-      noteKo: '빈칸 뒤에 주어(the main garage) + 동사(undergoes) 절이 오므로 접속사 while이 정답입니다.',
-      noteEn: 'Because a full clause follows, choose conjunction "while" instead of "during".',
+      noteKo: '빈칸 뒤에 주어(the main garage) + 동사(undergoes) 절이 오므로 전치사 during이 아니라 접속사 while이 정답입니다.',
+      noteEn: 'Because a subject + verb clause follows, use conjunction "while" instead of preposition "during".',
     },
 
-    // K4: Participles, Relatives & Part 6 Cohesion (4)
+    // K4: Participles, Relatives & Part 6 Cohesion (3)
     {
-      id: 't0-k4-01', tier: 0, rule: 'K4', part: 'part5', dept: 'HR EMAIL',
-      before: 'Employees ',
-      after: ' wish to join the seminar should register by noon.',
+      id: 't0-k4-01', tier: 0, rule: 'K4', part: 'part6', dept: 'IT MAINTENANCE',
+      meta: 'TO: Editorial Floor  ·  FROM: Tech Support  ·  RE: Second-Floor Printer',
+      before: 'Technicians are replacing the worn fuser roller inside our primary second-floor laser printer this morning, so the device will remain offline until 3:00 P.M. ',
+      after: ', please route any urgent client contracts and galley proofs to the high-speed copier near the third-floor staircase. We will send an all-clear alert as soon as test prints look crisp.',
+      highlight: 'remain offline until 3:00 P.M.',
+      clueKo: '앞 문장(프린터 중단) → 대안 안내(결과) 연결 부사',
+      clueEn: 'Outage in sentence 1 → Practical consequence in sentence 2',
+      obsCue: { rule: 'K4', need: 'trans-result' },
+      choices: [
+        { word: 'Therefore', feat: { mod: 'trans-result' }, ok: true },
+        { word: 'However', feat: { mod: 'trans-contrast' } },
+        { word: 'Otherwise', feat: { mod: 'trans-alt' } },
+        { word: 'Similarly', feat: { mod: 'trans-sim' } },
+      ],
+      noteKo: '앞 문장의 원인(2층 프린터 점검 중단)에 따른 자연스러운 대안(3층 복사기 이용)을 연결하므로 Therefore가 정답입니다.',
+      noteEn: 'The second sentence gives the direct action resulting from the outage, matching "Therefore".',
+    },
+    {
+      id: 't0-k4-02', tier: 0, rule: 'K4', part: 'part6', dept: 'PROCUREMENT EMAIL',
+      meta: 'TO: Finance Team  ·  FROM: Buying Desk  ·  RE: Q2 Paper Pricing',
+      before: 'Earlier this winter, industry analysts warned that pulp shortages would push uncoated book-paper prices up by nearly fifteen percent before April. We prepared our second-quarter print budget expecting costs to rise sharply. ',
+      after: ', our longtime mill supplier offered us a ten-percent loyalty discount for renewing our annual contract early. This unexpected savings lets us upgrade the cover stock on our autumn catalog.',
+      highlight: 'expecting costs to rise sharply.',
+      clueKo: '비용 상승 예상 ↔ 10% 할인 획득 (문맥 역접)',
+      clueEn: 'Expected higher costs vs. unexpected 10% discount → Contrast',
+      obsCue: { rule: 'K4', need: 'trans-contrast' },
+      choices: [
+        { word: 'However', feat: { mod: 'trans-contrast' }, ok: true },
+        { word: 'Consequently', feat: { mod: 'trans-result' } },
+        { word: 'Furthermore', feat: { mod: 'trans-add' } },
+        { word: 'Accordingly', feat: { mod: 'trans-result' } },
+      ],
+      noteKo: '가격 상승을 예상했으나 반대로 10% 충성 고객 할인을 받았으므로 역접 전환어 However가 정확합니다.',
+      noteEn: 'Receiving a discount directly contrasts with expecting sharp price hikes, requiring "However".',
+    },
+    {
+      id: 't0-k4-03', tier: 0, rule: 'K4', part: 'part6', dept: 'HR SEMINAR',
+      meta: 'TO: All Editorial Staff  ·  FROM: Human Resources  ·  RE: Copyright Workshop',
+      before: 'Next Thursday afternoon, senior counsel Clara Cho will host a 90-minute briefing on international photo licensing and fair-use documentation. Refreshments and printed reference checklists will be provided for everyone in attendance. Employees ',
+      after: ' wish to join the seminar should reserve a seat on the intranet calendar before noon on Tuesday. Space in Conference Room B is limited to thirty participants.',
       highlight: 'Employees',
-      clueKo: '사람 선행사 + 주격 관계대명사', clueEn: 'Person antecedent + subject relative pronoun',
+      clueKo: '사람 선행사(Employees) + 바로 뒤 동사(wish) → 주격 관계대명사',
+      clueEn: 'Person antecedent + immediate verb "wish" → Subject relative pronoun',
       obsCue: { rule: 'K4', need: 'rel-person-subj' },
       choices: [
         { word: 'who', feat: { mod: 'rel-person-subj' }, ok: true },
@@ -281,65 +242,19 @@
         { word: 'whose', feat: { mod: 'rel-poss' } },
         { word: 'whom', feat: { mod: 'rel-obj' } },
       ],
-      noteKo: '선행사가 사람(Employees)이고 뒤에 동사(wish)가 바로 이어지므로 주격 관계대명사 who가 정답입니다.',
-      noteEn: 'Person antecedent + following verb ("wish") calls for subject relative pronoun "who".',
-    },
-    {
-      id: 't0-k4-02', tier: 0, rule: 'K4', part: 'part5', dept: 'PRINT SPEC',
-      before: 'Please check the ',
-      after: ' brochure before sending the file to the bindery.',
-      highlight: 'brochure',
-      clueKo: '수정 "된" 브로셔 → 수동 과거분사', clueEn: 'A brochure that was revised → Past participle',
-      obsCue: { rule: 'K4', need: 'part-past' },
-      choices: [
-        { word: 'revised', feat: { mod: 'part-past' }, ok: true },
-        { word: 'revising', feat: { mod: 'part-pres' } },
-        { word: 'revise', feat: { mod: 'verb-base' } },
-        { word: 'revision', feat: { mod: 'noun' } },
-      ],
-      noteKo: '브로셔는 "수정된" 대상이므로 수동 의미의 과거분사 revised가 명사를 꾸밉니다.',
-      noteEn: 'The brochure receives the action of revising, so use past participle "revised".',
-    },
-    {
-      id: 't0-k4-03', tier: 0, rule: 'K4', part: 'part6', dept: 'PART 6 · MEMO',
-      before: 'The main printer is offline for maintenance today. ',
-      after: ', please route urgent contracts to the third-floor copier.',
-      highlight: 'offline for maintenance today.',
-      clueKo: '원인 → 결과 연결 부사 (Part 6)', clueEn: 'Cause → Result transition (Part 6)',
-      obsCue: { rule: 'K4', need: 'trans-result' },
-      choices: [
-        { word: 'Therefore', feat: { mod: 'trans-result' }, ok: true },
-        { word: 'However', feat: { mod: 'trans-contrast' } },
-        { word: 'Otherwise', feat: { mod: 'trans-alt' } },
-        { word: 'Besides', feat: { mod: 'trans-add' } },
-      ],
-      noteKo: '앞 문장(프린터 점검 중)의 자연스러운 결과/대안을 안내하므로 Therefore(따라서)가 적절합니다.',
-      noteEn: 'The second sentence states the practical consequence of the outage, fitting "Therefore".',
-    },
-    {
-      id: 't0-k4-04', tier: 0, rule: 'K4', part: 'part6', dept: 'PART 6 · EMAIL',
-      before: 'We expected paper costs to rise sharply this spring. ',
-      after: ', our supplier offered a ten-percent loyalty discount.',
-      highlight: 'expected paper costs to rise',
-      clueKo: '예상과 반대되는 결과 → 역접 연결어 (Part 6)', clueEn: 'Unexpected contrast → Adversative transition',
-      obsCue: { rule: 'K4', need: 'trans-contrast' },
-      choices: [
-        { word: 'However', feat: { mod: 'trans-contrast' }, ok: true },
-        { word: 'Consequently', feat: { mod: 'trans-result' } },
-        { word: 'Furthermore', feat: { mod: 'trans-add' } },
-        { word: 'Similarly', feat: { mod: 'trans-sim' } },
-      ],
-      noteKo: '가격 상승을 예상했으나 반대로 할인을 받았으므로 역접 접속부사 However가 정답입니다.',
-      noteEn: 'A loyalty discount contrasts with expecting higher costs, requiring "However".',
+      noteKo: '선행사가 사람(Employees)이고 빈칸 뒤에 주어가 없는 동사(wish)가 바로 오므로 주격 관계대명사 who가 정답입니다.',
+      noteEn: 'Person antecedent followed directly by verb "wish" takes subject pronoun "who".',
     },
 
-    // K5: Business Collocations & Vocabulary (5)
+    // K5: Business Collocations & Vocabulary (3)
     {
-      id: 't0-k5-01', tier: 0, rule: 'K5', part: 'part5', dept: 'COMPLIANCE',
-      before: 'Every vendor must ',
-      after: ' with our updated data-privacy guidelines.',
+      id: 't0-k5-01', tier: 0, rule: 'K5', part: 'part7', dept: 'VENDOR POLICY',
+      meta: 'TO: External Print Vendors  ·  FROM: Compliance  ·  RE: Security Audit 2026',
+      before: 'As our digital subscription platform grows, protecting reader payment records and mailing addresses remains our highest priority. Effective July 1, every external contractor and print vendor must ',
+      after: ' with our updated data-privacy guidelines before accessing shared file servers. Partners who need a copy of the revised security checklist can download it from the supplier portal.',
       highlight: 'with our updated data-privacy guidelines',
-      clueKo: '~을 준수하다 → comply with 연어', clueEn: 'Fixed collocation: "comply with" guidelines',
+      clueKo: '전치사 with + 규정 → "규정을 준수하다" comply with 연어',
+      clueEn: 'Fixed business collocation: "comply with" guidelines',
       obsCue: { rule: 'K5', need: 'comply-with' },
       choices: [
         { word: 'comply', feat: { colloc: 'comply-with' }, ok: true },
@@ -347,31 +262,17 @@
         { word: 'obey', feat: { colloc: 'obey-obj' } },
         { word: 'submit', feat: { colloc: 'submit-to' } },
       ],
-      noteKo: '전치사 with와 함께 "규정을 준수하다"를 이루는 토익 최빈출 연어는 comply with입니다. (follow/obey는 타동사)',
+      noteKo: '전치사 with와 함께 "규정을 준수하다"를 이루는 고정 연어는 comply with입니다. (follow/obey는 전치사 없이 목적어를 취함)',
       noteEn: '"Comply" pairs with "with" ("comply with guidelines"); "follow" and "obey" take direct objects.',
     },
     {
-      id: 't0-k5-02', tier: 0, rule: 'K5', part: 'part5', dept: 'HR BENEFITS',
-      before: 'Full-time editors are ',
-      after: ' for annual commuter reimbursement after 90 days.',
-      highlight: 'for annual commuter reimbursement',
-      clueKo: '~할 자격이 있는 → eligible for 연어', clueEn: 'Fixed collocation: "eligible for" benefits',
-      obsCue: { rule: 'K5', need: 'eligible-for' },
-      choices: [
-        { word: 'eligible', feat: { colloc: 'eligible-for' }, ok: true },
-        { word: 'capable', feat: { colloc: 'capable-of' } },
-        { word: 'aware', feat: { colloc: 'aware-of' } },
-        { word: 'familiar', feat: { colloc: 'familiar-with' } },
-      ],
-      noteKo: '전치사 for와 결합해 "~의 자격이 있다"를 뜻하는 be eligible for가 정답입니다.',
-      noteEn: '"Eligible for" means qualified to receive a benefit ("capable of", "aware of", "familiar with").',
-    },
-    {
-      id: 't0-k5-03', tier: 0, rule: 'K5', part: 'part5', dept: 'FINANCE MEMO',
-      before: 'The company will ',
-      after: ' staff for approved hotel and rail expenses.',
-      highlight: 'for approved hotel and rail expenses',
-      clueKo: '비용을 환급/변제하다 → reimburse A for B', clueEn: 'Pay back expenses → "reimburse A for B"',
+      id: 't0-k5-02', tier: 0, rule: 'K5', part: 'part7', dept: 'TRAVEL POLICY',
+      meta: 'TO: Field Sales & Editors  ·  FROM: Accounting  ·  RE: Book Fair Expenses',
+      before: 'Several editors will represent Alder Publishing at the Busan Book Fair later this month. Please retain itemized paper or digital receipts for all train tickets, lodging, and client meals during the trip. Within ten business days of submitting an expense log, the company will ',
+      after: ' staff for all approved hotel and rail expenses by direct deposit. Personal entertainment charges are excluded from coverage.',
+      highlight: 'for all approved hotel and rail expenses',
+      clueKo: '출장 경비를 사후 환급/변제하다 → reimburse A for B',
+      clueEn: 'Repay business travel expenses → "reimburse A for B"',
       obsCue: { rule: 'K5', need: 'reimburse' },
       choices: [
         { word: 'reimburse', feat: { colloc: 'reimburse' }, ok: true },
@@ -379,15 +280,17 @@
         { word: 'withdraw', feat: { colloc: 'withdraw' } },
         { word: 'deposit', feat: { colloc: 'deposit' } },
       ],
-      noteKo: '직원의 출장 경비를 사후 정산해 돌려주는 동사는 reimburse (A for B)입니다.',
-      noteEn: '"Reimburse [person] for [expense]" is the standard workplace collocation for expense repayment.',
+      noteKo: '직원이 선결제한 출장비(hotel and rail expenses)를 영수증 확인 후 돌려주는 동사는 reimburse (A for B)입니다.',
+      noteEn: '"Reimburse [staff] for [expenses]" is the standard workplace collocation for expense repayment.',
     },
     {
-      id: 't0-k5-04', tier: 0, rule: 'K5', part: 'part5', dept: 'EVENT DESK',
-      before: 'Please note that the workshop timetable is still ',
-      after: ' and may change before Monday.',
-      highlight: 'may change before Monday',
-      clueKo: '바뀔 수 있는(잠정적인) 일정 → tentative', clueEn: 'Subject to change → "tentative"',
+      id: 't0-k5-03', tier: 0, rule: 'K5', part: 'part7', dept: 'CONFERENCE DESK',
+      meta: 'TO: Registered Speakers  ·  FROM: Events Team  ·  RE: Draft Program Schedule',
+      before: 'Thank you for sending your session abstract and speaker biography for next month’s Publishing Forum. We have attached a preliminary room assignment chart so you can check your panel topic and moderator details. Please note that the workshop timetable is still ',
+      after: ' and may change before Monday once all international travel arrivals are confirmed. A finalized PDF program will be emailed next Tuesday.',
+      highlight: 'preliminary ... may change before Monday',
+      clueKo: 'preliminary / may change 단서 → "잠정적인" tentative',
+      clueEn: 'Clues "preliminary" & "may change" → "tentative"',
       obsCue: { rule: 'K5', need: 'tentative' },
       choices: [
         { word: 'tentative', feat: { colloc: 'tentative' }, ok: true },
@@ -395,34 +298,20 @@
         { word: 'vacant', feat: { colloc: 'vacant' } },
         { word: 'abundant', feat: { colloc: 'abundant' } },
       ],
-      noteKo: '뒤에 "월요일 전에 바뀔 수 있다"는 단서가 있으므로 "잠정적인" 뜻의 tentative가 정확합니다.',
-      noteEn: '"May change before Monday" directly points to "tentative" (provisional).',
-    },
-    {
-      id: 't0-k5-05', tier: 0, rule: 'K5', part: 'part5', dept: 'TRAVEL DESK',
-      before: 'Travelers should confirm their flight itineraries at least 24 hours in ',
-      after: '.',
-      highlight: 'in',
-      clueKo: '미리, 사전에 → in advance 관용구', clueEn: 'Ahead of time → "in advance"',
-      obsCue: { rule: 'K5', need: 'in-advance' },
-      choices: [
-        { word: 'advance', feat: { colloc: 'in-advance' }, ok: true },
-        { word: 'progress', feat: { colloc: 'in-progress' } },
-        { word: 'charge', feat: { colloc: 'in-charge' } },
-        { word: 'return', feat: { colloc: 'in-return' } },
-      ],
-      noteKo: '시간 표현 뒤에서 "미리/사전에"를 뜻하는 고정 표현은 in advance입니다.',
-      noteEn: '"24 hours in advance" is a fixed business idiom meaning ahead of time.',
+      noteKo: '앞의 preliminary(예비의)와 뒤의 may change before Monday(변경될 수 있음)가 "잠정적인" 뜻의 tentative를 정확히 가리킵니다.',
+      noteEn: 'Context clues "preliminary" and "may change before Monday" point directly to "tentative".',
     },
 
-    // ==================== TIER 1 (750-850 실전) ====================
-    // K1: Word Form / POS Slot (5)
+    // ==================== TIER 1 (750-850 실전 · Long Passages) ====================
+    // K1: Word Form & POS Slot (3)
     {
-      id: 't1-k1-01', tier: 1, rule: 'K1', part: 'part5', dept: 'AUDIT MEMO',
-      before: 'The CFO emphasized the need for ',
-      after: ' transparent reporting across all overseas branches.',
+      id: 't1-k1-01', tier: 1, rule: 'K1', part: 'part6', dept: 'AUDIT BRIEFING',
+      meta: 'TO: Branch Controllers  ·  FROM: Office of the CFO  ·  RE: Q3 Reporting Standards',
+      before: 'During last week’s quarterly review, external auditors praised the accuracy of our domestic ledgers but noted inconsistent formatting across our three overseas subsidiaries. To prepare smoothly for year-end consolidation, the CFO emphasized the need for ',
+      after: ' transparent reporting across all international offices. A unified chart of accounts and sample monthly template have been uploaded to the finance intranet.',
       highlight: 'transparent reporting',
-      clueKo: '형용사(transparent) 수식 → 부사 자리 (함정: 전치사 for)', clueEn: 'Modifies adjective "transparent" → Adverb',
+      clueKo: '전치사 for의 목적어는 reporting → 형용사(transparent) 수식 부사 자리',
+      clueEn: 'Noun is "reporting"; modify adjective "transparent" → Adverb',
       obsCue: { rule: 'K1', need: 'adv' },
       choices: [
         { word: 'consistently', feat: { pos: 'adv' }, ok: true },
@@ -430,31 +319,17 @@
         { word: 'consistency', feat: { pos: 'noun' } },
         { word: 'consist', feat: { pos: 'verb' } },
       ],
-      noteKo: '전치사 for의 목적어는 reporting이고, 그 앞 형용사 transparent를 수식하는 자리이므로 부사 consistently가 정답입니다.',
-      noteEn: 'The noun is already "reporting"; modify adjective "transparent" with adverb "consistently".',
+      noteKo: '전치사 for만 보고 명사(consistency)를 고르기 쉬운 함정! 뒤에 명사 reporting과 형용사 transparent가 이미 있으므로 형용사를 꾸미는 부사 consistently가 정답입니다.',
+      noteEn: 'Trap alert: "for" already governs "reporting"; modify adjective "transparent" with adverb "consistently".',
     },
     {
-      id: 't1-k1-02', tier: 1, rule: 'K1', part: 'part5', dept: 'LEGAL NOTICE',
-      before: 'Unauthorized ',
-      after: ' of subscriber records will result in immediate termination.',
-      highlight: 'Unauthorized ... of subscriber records',
-      clueKo: '형용사 뒤 + 전치사 of 앞 → 명사 자리', clueEn: 'Between adjective and "of" → Noun slot',
-      obsCue: { rule: 'K1', need: 'noun' },
-      choices: [
-        { word: 'disclosure', feat: { pos: 'noun' }, ok: true },
-        { word: 'disclose', feat: { pos: 'verb' } },
-        { word: 'disclosing', feat: { pos: 'part' } },
-        { word: 'disclosed', feat: { pos: 'adj' } },
-      ],
-      noteKo: '형용사 Unauthorized의 수식을 받고 전치사 of 앞에 위치하므로 순수 명사 disclosure가 필요합니다.',
-      noteEn: 'Between adjective "Unauthorized" and "of", use the abstract noun "disclosure".',
-    },
-    {
-      id: 't1-k1-03', tier: 1, rule: 'K1', part: 'part5', dept: 'SUPPLY CHAIN',
-      before: 'Rising pulp prices made the smaller print run financially ',
-      after: ' for regional distributors.',
+      id: 't1-k1-02', tier: 1, rule: 'K1', part: 'part6', dept: 'SUPPLY CHAIN MEMO',
+      meta: 'TO: Executive Board  ·  FROM: Print Procurement  ·  RE: Regional Edition Costs',
+      before: 'Over the past six months, imported cotton-rag paper and specialty soy inks have risen nearly 28 percent due to tight maritime freight capacity. Although readers responded warmly to our pocket-sized travel guides, rising production costs made the smaller print run financially ',
+      after: ' for regional distributors. We therefore recommend bundling the next two city guides into a single omnibus edition.',
       highlight: 'made the smaller print run financially',
-      clueKo: '5형식 make + O + [목적격보어 형용사]', clueEn: 'make + Object + [Adjective complement]',
+      clueKo: '5형식 make + 목적어 + [형용사 보어] (부사 financially 수식)',
+      clueEn: '"make + object + [adjective complement]" after adverb "financially"',
       obsCue: { rule: 'K1', need: 'adj' },
       choices: [
         { word: 'unviable', feat: { pos: 'adj' }, ok: true },
@@ -462,65 +337,37 @@
         { word: 'viability', feat: { pos: 'noun' } },
         { word: 'viablely', feat: { pos: 'nonword' } },
       ],
-      noteKo: '5형식 동사 make의 목적격보어 자리(부사 financially의 수식)에는 형용사 unviable이 와야 합니다.',
-      noteEn: '"Make + object + complement" requires an adjective ("unviable") after adverb "financially".',
+      noteKo: '5형식 동사 make의 목적격보어 자리이며 앞의 부사 financially의 수식을 받으므로 형용사 unviable(실행 불가능한)이 정답입니다.',
+      noteEn: '"Make + object + complement" requires an adjective ("unviable") modified by "financially".',
     },
     {
-      id: 't1-k1-04', tier: 1, rule: 'K1', part: 'part5', dept: 'R&D BRIEF',
-      before: 'The prototype performed ',
-      after: ' better than the legacy model in humidity trials.',
-      highlight: 'better than',
-      clueKo: '비교급(better) 강조 → 부사 자리', clueEn: 'Intensifies comparative "better" → Adverb',
-      obsCue: { rule: 'K1', need: 'adv' },
-      choices: [
-        { word: 'substantially', feat: { pos: 'adv' }, ok: true },
-        { word: 'substantial', feat: { pos: 'adj' } },
-        { word: 'substance', feat: { pos: 'noun' } },
-        { word: 'substantiate', feat: { pos: 'verb' } },
-      ],
-      noteKo: '비교급 better를 강조 수식하는 자리에는 부사 substantially가 들어갑니다.',
-      noteEn: 'Use adverb "substantially" to intensify the comparative "better".',
-    },
-    {
-      id: 't1-k1-05', tier: 1, rule: 'K1', part: 'part5', dept: 'PROCUREMENT',
-      before: 'We require written ',
-      after: ' from both division chiefs prior to equipment installation.',
-      highlight: 'written ... from',
-      clueKo: '분사 형용사(written) 뒤 목적어 → 명사 자리', clueEn: 'Object after "written" → Noun slot',
+      id: 't1-k1-03', tier: 1, rule: 'K1', part: 'part6', dept: 'LEGAL COMPLIANCE',
+      meta: 'TO: Editorial & IT Staff  ·  FROM: General Counsel  ·  RE: Subscriber Privacy',
+      before: 'Every employee with access to our circulation database signed a confidentiality agreement during onboarding. Please remember that subscriber lists and institutional billing histories are strictly proprietary company assets. Unauthorized ',
+      after: ' of subscriber records to outside marketing firms will result in immediate termination and potential legal action. Report any suspicious file requests to InfoSec right away.',
+      highlight: 'Unauthorized ... of subscriber records',
+      clueKo: '형용사(Unauthorized) 뒤 + 전치사(of) 앞 → 순수 명사 주어 자리',
+      clueEn: 'Between adjective "Unauthorized" and "of" → Abstract noun',
       obsCue: { rule: 'K1', need: 'noun' },
       choices: [
-        { word: 'authorization', feat: { pos: 'noun' }, ok: true },
-        { word: 'authorize', feat: { pos: 'verb' } },
-        { word: 'authoritative', feat: { pos: 'adj' } },
-        { word: 'authoritatively', feat: { pos: 'adv' } },
+        { word: 'disclosure', feat: { pos: 'noun' }, ok: true },
+        { word: 'disclose', feat: { pos: 'verb' } },
+        { word: 'disclosing', feat: { pos: 'part' } },
+        { word: 'disclosed', feat: { pos: 'adj' } },
       ],
-      noteKo: '동사 require의 목적어로 형용사 written의 수식을 받는 명사 authorization이 와야 합니다.',
-      noteEn: '"Require written [noun]" takes the noun "authorization".',
+      noteKo: '형용사 Unauthorized의 수식을 받고 전치사 of 앞에 위치하는 주어 자리이므로 명사 disclosure(공개/유출)가 정답입니다.',
+      noteEn: 'Between adjective "Unauthorized" and "of", use the abstract noun "disclosure".',
     },
 
-    // K2: Subject-Verb Agreement, Voice & Tense (5)
+    // K2: Subject-Verb Agreement, Voice & Tense (3)
     {
-      id: 't1-k2-01', tier: 1, rule: 'K2', part: 'part5', dept: 'EXECUTIVE MEMO',
-      before: 'A collection of archival maps from three branch libraries ',
-      after: ' on display in the atrium next month.',
-      highlight: 'A collection ... next month',
-      clueKo: '핵심 주어 A collection(단수) + 미래 시제', clueEn: 'Head noun "A collection" (singular) + future',
-      obsCue: { rule: 'K2', need: 'fut-be' },
-      choices: [
-        { word: 'will be', feat: { agr: 'fut-be' }, ok: true },
-        { word: 'have been', feat: { agr: 'pl-perf' } },
-        { word: 'are', feat: { agr: 'pl-pres' } },
-        { word: 'were', feat: { agr: 'pl-past' } },
-      ],
-      noteKo: '전치사구(of archival maps from three branch libraries)를 빼면 단수 주어 A collection이며, 미래 시점 next month이므로 will be가 정답입니다.',
-      noteEn: 'Head noun "A collection" is singular and "next month" indicates future "will be".',
-    },
-    {
-      id: 't1-k2-02', tier: 1, rule: 'K2', part: 'part5', dept: 'PRODUCTION LOG',
-      before: 'By the time the client arrives tomorrow, the proofs ',
-      after: ' and bound into folders.',
-      highlight: 'By the time the client arrives tomorrow',
-      clueKo: 'By the time + 미래 시점 + 목적어 없음 → 미래완료 수동태', clueEn: '"By the time" future + no object → Future perfect passive',
+      id: 't1-k2-01', tier: 1, rule: 'K2', part: 'part6', dept: 'PRODUCTION LOG',
+      meta: 'TO: Account Manager  ·  FROM: Night Bindery  ·  RE: Sovereign Hotel Brochure',
+      before: 'The color plates for the Sovereign Hotel’s autumn brochure passed press-check at 6:15 P.M., and our night crew has already loaded the matte paper reels. Both folding machines are running smoothly with zero registration drift. By the time the client arrives for inspection at 9:00 A.M. tomorrow, all 4,000 proofs ',
+      after: ' and bound into presentation folders. Feel free to invite their art director straight into Viewing Room 2.',
+      highlight: 'By the time the client arrives ... tomorrow',
+      clueKo: 'By the time + 미래 시점 + 목적어 없음 → 미래완료 수동태',
+      clueEn: '"By the time" future deadline + passive subject → Future perfect passive',
       obsCue: { rule: 'K2', need: 'fut-perf-pass' },
       choices: [
         { word: 'will have been printed', feat: { agr: 'fut-perf-pass' }, ok: true },
@@ -528,31 +375,17 @@
         { word: 'had been printed', feat: { agr: 'past-perf-pass' } },
         { word: 'are printing', feat: { agr: 'prog-act' } },
       ],
-      noteKo: 'By the time + 미래 완료 시점이며 주어(the proofs)가 인쇄되는 대상이므로 미래완료 수동태 will have been printed가 정답입니다.',
-      noteEn: '"By the time" + future deadline with passive subject "proofs" needs "will have been printed".',
+      noteKo: 'By the time + 미래 시점(내일 오전 9시)까지 완료될 동작이고 주어(proofs)가 인쇄되는 대상이므로 미래완료 수동태 will have been printed가 정답입니다.',
+      noteEn: '"By the time" + future deadline with passive subject "proofs" calls for "will have been printed".',
     },
     {
-      id: 't1-k2-03', tier: 1, rule: 'K2', part: 'part5', dept: 'HR POLICY',
-      before: 'Neither the regional director nor the two coordinators ',
-      after: ' notified of the venue change.',
-      highlight: 'nor the two coordinators',
-      clueKo: 'Neither A nor B → B(복수)에 수 일치', clueEn: '"Neither A nor B" agrees with nearer subject B (plural)',
-      obsCue: { rule: 'K2', need: 'pl-past-pass' },
-      choices: [
-        { word: 'were', feat: { agr: 'pl-past-pass' }, ok: true },
-        { word: 'was', feat: { agr: 'sg-past-pass' } },
-        { word: 'has been', feat: { agr: 'sg-perf-pass' } },
-        { word: 'is', feat: { agr: 'sg-pres-pass' } },
-      ],
-      noteKo: 'Neither A nor B 구문은 동사에 가까운 B(the two coordinators, 복수)에 수를 일치시키므로 were가 정답입니다.',
-      noteEn: 'In "Neither A nor B", the verb agrees with B ("the two coordinators", plural) → "were".',
-    },
-    {
-      id: 't1-k2-04', tier: 1, rule: 'K2', part: 'part5', dept: 'IT DISPATCH',
-      before: 'The number of remote support tickets ',
-      after: ' steadily since the automated helpdesk launched.',
-      highlight: 'The number of ... since',
-      clueKo: 'The number of (~의 수, 단수) + since(현재완료)', clueEn: '"The number of" (singular) + "since" (present perfect)',
+      id: 't1-k2-02', tier: 1, rule: 'K2', part: 'part6', dept: 'IT OPERATIONS',
+      meta: 'TO: Department Leads  ·  FROM: Helpdesk Analytics  ·  RE: Q1 Support Metrics',
+      before: 'In January, our engineering group rolled out a self-service password portal and searchable printer troubleshooting guide across all six branch offices. Staff adoption exceeded eighty percent within the first month. As a result, the number of routine remote support tickets ',
+      after: ' steadily since the automated helpdesk launched, allowing technicians to focus on critical server upgrades.',
+      highlight: 'the number of ... since',
+      clueKo: 'The number of (~의 수, 단수) + since(현재완료)',
+      clueEn: '"The number of" (singular) + "since" → Singular present perfect',
       obsCue: { rule: 'K2', need: 'sg-perf-act' },
       choices: [
         { word: 'has declined', feat: { agr: 'sg-perf-act' }, ok: true },
@@ -561,14 +394,16 @@
         { word: 'are declining', feat: { agr: 'pl-prog' } },
       ],
       noteKo: '"The number of + 복수명사"는 "~의 수"로 단수 취급하며 since와 함께 현재완료 has declined를 씁니다. (A number of는 복수)',
-      noteEn: '"The number of" is singular (unlike "A number of"), and "since" calls for "has declined".',
+      noteEn: '"The number of" takes a singular verb, and "since" calls for present perfect "has declined".',
     },
     {
-      id: 't1-k2-05', tier: 1, rule: 'K2', part: 'part5', dept: 'BOARD MINUTES',
-      before: 'The committee recommends that every branch ',
-      after: ' its backup generator before winter.',
-      highlight: 'recommends that every branch',
-      clueKo: '제안/요구 동사(recommend) + that절 → 동사원형(should 생략)', clueEn: 'Subjunctive after "recommends that" → Base verb',
+      id: 't1-k2-03', tier: 1, rule: 'K2', part: 'part6', dept: 'BOARD MINUTES',
+      meta: 'TO: Facility Supervisors  ·  FROM: Risk Committee  ·  RE: Winter Power Readiness',
+      before: 'Last December’s ice storm disrupted municipal power lines for nearly nine hours at our northern distribution hub, delaying overnight press runs. To prevent similar bottlenecks this year, the risk committee recommends that every regional branch ',
+      after: ' its backup diesel generator under full load before November 15. Maintenance logs must be signed and uploaded to the safety dashboard.',
+      highlight: 'recommends that every regional branch',
+      clueKo: '제안·권고 동사(recommends) + that절 → 당위 가정법 동사원형',
+      clueEn: 'Mandative subjunctive after "recommends that" → Bare verb',
       obsCue: { rule: 'K2', need: 'subjunctive-base' },
       choices: [
         { word: 'test', feat: { agr: 'subjunctive-base' }, ok: true },
@@ -576,17 +411,19 @@
         { word: 'tested', feat: { agr: 'past-act' } },
         { word: 'testing', feat: { agr: 'nonfinite' } },
       ],
-      noteKo: '제안·권고 동사(recommend/insist/suggest) 뒤 that절은 당위 가정법으로 주어 인칭과 무관하게 동사원형 test를 씁니다.',
-      noteEn: 'Mandative subjunctive after "recommends that" requires the bare infinitive "test".',
+      noteKo: 'recommend/suggest/insist + that절에서는 주어(every branch)가 3인칭 단수라도 should가 생략된 동사원형 test를 씁니다.',
+      noteEn: 'After "recommends that", the mandative subjunctive uses bare infinitive "test" regardless of subject number.',
     },
 
-    // K3: Conjunction vs. Preposition (5)
+    // K3: Conjunction vs. Preposition (3)
     {
-      id: 't1-k3-01', tier: 1, rule: 'K3', part: 'part5', dept: 'CONTRACT NOTE',
-      before: '',
-      after: ' the final galley is approved, production plates will be etched immediately.',
-      highlight: 'the final galley is approved,',
-      clueKo: '조건/시간 절(S+V) → 접속사 Once (~하자마자/일단)', clueEn: 'Before full clause (S+V) → Conjunction "Once"',
+      id: 't1-k3-01', tier: 1, rule: 'K3', part: 'part6', dept: 'PRODUCTION CONTRACT',
+      meta: 'TO: Art Direction  ·  FROM: Plate Room  ·  RE: Autumn Anthology Sign-Off',
+      before: 'We have completed color-proof adjustments for all twelve photographic plates in the Autumn Architecture Anthology. Please review the updated spreads on the calibrated light table by 3:00 P.M. today. ',
+      after: ' the final galley is approved by your lead editor, aluminum production plates will be etched immediately so the overnight run stays on schedule.',
+      highlight: 'the final galley is approved by your lead editor,',
+      clueKo: '완전한 절(S+V) 앞 → 시간/조건 접속사 Once (~하자마자/일단)',
+      clueEn: 'Before full clause (S+V) → Conjunction "Once"',
       obsCue: { rule: 'K3', need: 'conj-once' },
       choices: [
         { word: 'Once', feat: { cat: 'conj-once' }, ok: true },
@@ -594,15 +431,17 @@
         { word: 'Following', feat: { cat: 'prep-after' } },
         { word: 'Given', feat: { cat: 'prep-given' } },
       ],
-      noteKo: '뒤에 주어+동사 절(the final galley is approved)이 오므로 접속사 Once가 맞습니다. Upon/Following은 전치사입니다.',
-      noteEn: 'Use conjunction "Once" before a clause; "Upon" and "Following" are prepositions.',
+      noteKo: '뒤에 주어+동사 절(the final galley is approved)이 오므로 접속사 Once가 정답입니다. Upon/Following은 전치사입니다.',
+      noteEn: 'A full clause requires conjunction "Once"; "Upon" and "Following" are prepositions.',
     },
     {
-      id: 't1-k3-02', tier: 1, rule: 'K3', part: 'part5', dept: 'SHIPPING ALERT',
-      before: 'Export pallets were held at customs ',
-      after: ' an incomplete declaration form.',
-      highlight: 'an incomplete declaration form',
-      clueKo: '원인 명사구 앞 → 전치사구 owing to', clueEn: 'Before causal noun phrase → Preposition "owing to"',
+      id: 't1-k3-02', tier: 1, rule: 'K3', part: 'part6', dept: 'CUSTOMS ALERT',
+      meta: 'TO: Export Desk  ·  FROM: Port Logistics  ·  RE: Container #908 Delay',
+      before: 'Our freight forwarder notified us this morning that the Singapore-bound container carrying our academic journals did not clear port inspection on Tuesday. Two export pallets were temporarily held at customs ',
+      after: ' an incomplete commercial declaration form submitted by the previous broker. Our compliance officer has already faxed the corrected harmonized tariff codes to release the cargo today.',
+      highlight: 'an incomplete commercial declaration form',
+      clueKo: '본동사 없는 명사구(submitted는 과거분사 수식) 앞 → 이유 전치사 owing to',
+      clueEn: 'Before noun phrase ("submitted" is a participle) → Preposition "owing to"',
       obsCue: { rule: 'K3', need: 'prep-cause' },
       choices: [
         { word: 'owing to', feat: { cat: 'prep-cause' }, ok: true },
@@ -610,15 +449,17 @@
         { word: 'now that', feat: { cat: 'conj-cause' } },
         { word: 'inasmuch as', feat: { cat: 'conj-cause' } },
       ],
-      noteKo: '빈칸 뒤가 동사 없는 명사구(an incomplete declaration form)이므로 이유 전치사 owing to가 정답입니다.',
-      noteEn: 'Before a noun phrase, choose causal preposition "owing to" (not conjunctions "since" or "now that").',
+      noteKo: 'submitted는 form을 꾸미는 과거분사이므로 빈칸 뒤 전체가 명사구입니다! 따라서 접속사(since 등)가 아니라 전치사구 owing to가 정답입니다.',
+      noteEn: '"Submitted by..." is a participle phrase modifying "form", so the complement is a noun phrase requiring "owing to".',
     },
     {
-      id: 't1-k3-03', tier: 1, rule: 'K3', part: 'part5', dept: 'SALES REVIEW',
-      before: 'Domestic subscriptions rose 12 percent, ',
-      after: ' overseas print orders remained flat.',
+      id: 't1-k3-03', tier: 1, rule: 'K3', part: 'part6', dept: 'QUARTERLY REVIEW',
+      meta: 'TO: Publishing Board  ·  FROM: Strategy Group  ·  RE: Subscription Channel Split',
+      before: 'Our third-quarter circulation report shows a sharp divergence between home-market digital bundles and international print distribution. Domestic magazine subscriptions rose twelve percent after our spring campaign, ',
+      after: ' overseas print orders remained flat across almost every European wholesale partner. Next quarter’s marketing budget will therefore shift toward localized digital trials abroad.',
       highlight: 'overseas print orders remained flat',
-      clueKo: '두 절의 대조 → 접속사 whereas', clueEn: 'Contrasting two clauses → Conjunction "whereas"',
+      clueKo: '두 완전한 절의 대조 → 접속사 whereas (~인 반면에)',
+      clueEn: 'Contrasting two full clauses → Conjunction "whereas"',
       obsCue: { rule: 'K3', need: 'conj-contrast' },
       choices: [
         { word: 'whereas', feat: { cat: 'conj-contrast' }, ok: true },
@@ -626,49 +467,19 @@
         { word: 'instead of', feat: { cat: 'prep-alt' } },
         { word: 'contrary to', feat: { cat: 'prep-contrast' } },
       ],
-      noteKo: '뒤에 주어+동사 절(overseas print orders remained flat)이 대조되므로 접속사 whereas(~인 반면에)가 필요합니다.',
-      noteEn: 'Contrast two full clauses with conjunction "whereas" ("unlike" and "contrary to" take noun phrases).',
-    },
-    {
-      id: 't1-k3-04', tier: 1, rule: 'K3', part: 'part5', dept: 'POLICY UPDATE',
-      before: '',
-      after: ' receiving your security token, please reset the temporary PIN.',
-      highlight: 'receiving your security token',
-      clueKo: '동명사구(receiving ~) 앞 → 전치사 Upon (~하자마자)', clueEn: 'Before gerund phrase → Preposition "Upon"',
-      obsCue: { rule: 'K3', need: 'prep-upon' },
-      choices: [
-        { word: 'Upon', feat: { cat: 'prep-upon' }, ok: true },
-        { word: 'As soon as', feat: { cat: 'conj-time' } },
-        { word: 'Provided that', feat: { cat: 'conj-cond' } },
-        { word: 'Unless', feat: { cat: 'conj-cond-neg' } },
-      ],
-      noteKo: '빈칸 뒤에 동명사구(receiving ~)가 바로 오므로 "Upon + -ing (~하자마자)" 전치사 구문이 정답입니다.',
-      noteEn: '"Upon + gerund" ("Upon receiving") means immediately after; "As soon as" requires a clause.',
-    },
-    {
-      id: 't1-k3-05', tier: 1, rule: 'K3', part: 'part5', dept: 'LEGAL BRIEF',
-      before: 'The lease will renew automatically ',
-      after: ' written notice is submitted 30 days ahead.',
-      highlight: 'written notice is submitted',
-      clueKo: '조건 절(S+V) → 접속사 provided that', clueEn: 'Before conditional clause (S+V) → "provided that"',
-      obsCue: { rule: 'K3', need: 'conj-cond' },
-      choices: [
-        { word: 'provided that', feat: { cat: 'conj-cond' }, ok: true },
-        { word: 'in case of', feat: { cat: 'prep-cond' } },
-        { word: 'regardless of', feat: { cat: 'prep-concessive' } },
-        { word: 'prior to', feat: { cat: 'prep-time' } },
-      ],
-      noteKo: '"~한다는 조건으로" 의미의 조건 접속사 provided that 뒤에 완전한 절(written notice is submitted)이 옵니다.',
-      noteEn: 'Conjunction "provided that" introduces the condition clause; "in case of" takes a noun phrase.',
+      noteKo: '뒤에 주어(overseas print orders) + 동사(remained) 절이 앞 절과 대조되므로 접속사 whereas가 정답입니다.',
+      noteEn: 'Two contrasting clauses require conjunction "whereas" ("unlike" and "contrary to" take noun phrases).',
     },
 
-    // K4: Participles, Relatives & Part 6 Cohesion (5)
+    // K4: Participles, Relatives & Part 6 Cohesion (3)
     {
-      id: 't1-k4-01', tier: 1, rule: 'K4', part: 'part5', dept: 'HR DIRECTORY',
-      before: 'Applicants ',
-      after: ' portfolios pass initial screening will be invited to a workshop.',
-      highlight: 'Applicants ... portfolios',
-      clueKo: '명사(portfolios) 앞 소유 관계 → 소유격 관계대명사 whose', clueEn: 'Possession before noun "portfolios" → "whose"',
+      id: 't1-k4-01', tier: 1, rule: 'K4', part: 'part6', dept: 'HR RECRUITMENT',
+      meta: 'TO: Hiring Panel  ·  FROM: Talent Desk  ·  RE: Junior Illustrator Screening',
+      before: 'We received over ninety applications for the two editorial illustrator openings posted on our careers page last month. Each candidate uploaded a resume along with six book-cover samples. Applicants ',
+      after: ' portfolios pass this week’s blind artistic screening will be invited to a paid studio workshop next Thursday. Final hiring offers will go out by the end of the month.',
+      highlight: 'Applicants ... portfolios pass',
+      clueKo: '선행사(Applicants) + 무관사 명사(portfolios) 소유 관계 → whose',
+      clueEn: 'Possession linking "Applicants" and noun "portfolios" → "whose"',
       obsCue: { rule: 'K4', need: 'rel-poss' },
       choices: [
         { word: 'whose', feat: { mod: 'rel-poss' }, ok: true },
@@ -676,31 +487,17 @@
         { word: 'which', feat: { mod: 'rel-thing' } },
         { word: 'whom', feat: { mod: 'rel-obj' } },
       ],
-      noteKo: '선행사 Applicants의 소유(지원자들의 포트폴리오)를 나타내며 뒤에 관사 없는 명사 portfolios가 오므로 whose가 정답입니다.',
-      noteEn: 'Possessive relative "whose" links "Applicants" to the following noun "portfolios".',
+      noteKo: '선행사 Applicants의 소유(지원자들의 포트폴리오)를 나타내며 뒤에 관사 없는 명사 portfolios가 바로 오므로 소유격 관계대명사 whose가 정답입니다.',
+      noteEn: 'Possessive relative "whose" connects "Applicants" to the noun "portfolios".',
     },
     {
-      id: 't1-k4-02', tier: 1, rule: 'K4', part: 'part5', dept: 'PRESS DISPATCH',
-      before: 'All invoices ',
-      after: ' after 5:00 P.M. will be processed on the next business day.',
-      highlight: 'All invoices ... after 5:00 P.M.',
-      clueKo: '목적어 없음 + 수동 후치수식 → 과거분사 submitted', clueEn: 'Passive post-modifier (no object) → Past participle',
-      obsCue: { rule: 'K4', need: 'part-past' },
-      choices: [
-        { word: 'submitted', feat: { mod: 'part-past' }, ok: true },
-        { word: 'submitting', feat: { mod: 'part-pres' } },
-        { word: 'submit', feat: { mod: 'verb-base' } },
-        { word: 'submission', feat: { mod: 'noun' } },
-      ],
-      noteKo: '이미 본동사 will be processed가 있으므로 분사 자리이며, 청구서가 "제출된" 수동 관계이므로 submitted가 맞습니다.',
-      noteEn: 'Main verb is "will be processed"; use passive participle "submitted" to modify "invoices".',
-    },
-    {
-      id: 't1-k4-03', tier: 1, rule: 'K4', part: 'part5', dept: 'TECH MEMO',
-      before: 'Engineers ',
-      after: ' the new press calibration tool reported 30% faster setup.',
-      highlight: 'the new press calibration tool reported',
-      clueKo: '뒤에 목적어(tool) 있음 + 능동 후치수식 → 현재분사 testing', clueEn: 'Active post-modifier with object → Present participle',
+      id: 't1-k4-02', tier: 1, rule: 'K4', part: 'part6', dept: 'ENGINEERING BRIEF',
+      meta: 'TO: Pressroom Leads  ·  FROM: R&D Lab  ·  RE: Optical Alignment Field Trial',
+      before: 'Setting color registration manually across four-cylinder offset presses normally consumes nearly twenty-five minutes between book runs. Over the past month, engineers ',
+      after: ' the new optical press calibration tool reported thirty percent faster setup times and far less wasted proof paper. Full installation across all four press lines begins next week.',
+      highlight: 'the new optical press calibration tool reported',
+      clueKo: '본동사(reported) 별도 존재 + 뒤에 목적어(tool) 있음 → 능동 현재분사',
+      clueEn: 'Main verb is "reported" + direct object follows → Present participle',
       obsCue: { rule: 'K4', need: 'part-pres' },
       choices: [
         { word: 'testing', feat: { mod: 'part-pres' }, ok: true },
@@ -708,15 +505,17 @@
         { word: 'test', feat: { mod: 'verb-base' } },
         { word: 'testable', feat: { mod: 'adj' } },
       ],
-      noteKo: '본동사 reported가 뒤에 있고 빈칸 뒤에 목적어(the new press calibration tool)가 있으므로 능동 현재분사 testing이 정답입니다.',
-      noteEn: 'Engineers actively test the tool (followed by direct object), requiring present participle "testing".',
+      noteKo: '문장의 본동사 reported가 뒤에 있고 빈칸 바로 뒤에 목적어(the new optical press calibration tool)가 있으므로 능동 현재분사 testing이 정답입니다.',
+      noteEn: 'With main verb "reported" and direct object "tool", use active participle "testing".',
     },
     {
-      id: 't1-k4-04', tier: 1, rule: 'K4', part: 'part6', dept: 'PART 6 · NOTICE',
-      before: 'Please return your signed locker form by Friday at 4:00 P.M. ',
-      after: ', your access badge will be deactivated over the weekend.',
+      id: 't1-k4-03', tier: 1, rule: 'K4', part: 'part6', dept: 'BUILDING SECURITY',
+      meta: 'TO: All Employees  ·  FROM: Facilities Security  ·  RE: Badge Renewal Deadline',
+      before: 'As part of our building-wide access upgrade, old magnetic keycards are being retired next Monday morning. Please sign and return your updated locker and badge renewal form to Reception by Friday at 4:00 P.M. ',
+      after: ', your current access badge will be automatically deactivated over the weekend, and you will need to check in as a temporary visitor on Monday.',
       highlight: 'by Friday at 4:00 P.M.',
-      clueKo: '조건 불이행 시 결과 → Otherwise (그렇지 않으면)', clueEn: 'Consequence of non-compliance → "Otherwise"',
+      clueKo: '기한 불이행 시 불이익(출입증 비활성화) 연결 → Otherwise',
+      clueEn: 'Negative consequence if deadline is missed → "Otherwise"',
       obsCue: { rule: 'K4', need: 'trans-alt' },
       choices: [
         { word: 'Otherwise', feat: { mod: 'trans-alt' }, ok: true },
@@ -724,33 +523,19 @@
         { word: 'Likewise', feat: { mod: 'trans-add' } },
         { word: 'Nevertheless', feat: { mod: 'trans-contrast' } },
       ],
-      noteKo: '앞 문장의 기한을 지키지 않을 때 생기는 불이익(출입증 비활성화)을 연결하므로 Otherwise(그렇지 않으면)가 정답입니다.',
-      noteEn: '"Otherwise" introduces the negative consequence of failing to return the form on time.',
-    },
-    {
-      id: 't1-k4-05', tier: 1, rule: 'K4', part: 'part6', dept: 'PART 6 · BRIEF',
-      before: 'The bindery crew is calibrating the folding rollers upstairs. ',
-      after: ', the art desk is finalizing the cover proofs for sign-off.',
-      highlight: 'is calibrating ... is finalizing',
-      clueKo: '동시에 진행되는 두 작업 → Meanwhile (그동안 한편)', clueEn: 'Two simultaneous tasks → "Meanwhile"',
-      obsCue: { rule: 'K4', need: 'trans-sim' },
-      choices: [
-        { word: 'Meanwhile', feat: { mod: 'trans-sim' }, ok: true },
-        { word: 'Consequently', feat: { mod: 'trans-result' } },
-        { word: 'Otherwise', feat: { mod: 'trans-alt' } },
-        { word: 'Instead', feat: { mod: 'trans-contrast' } },
-      ],
-      noteKo: '두 팀이 동시에 각자의 작업을 진행하는 흐름이므로 Meanwhile(한편/그동안에)이 정확합니다.',
-      noteEn: 'Two parallel ongoing actions connect naturally with "Meanwhile".',
+      noteKo: '앞 문장의 요청(금요일 4시까지 양식 제출)을 지키지 않을 경우의 결과(출입증 정지)를 이어주므로 Otherwise(그렇지 않으면)가 정답입니다.',
+      noteEn: '"Otherwise" introduces the penalty of failing to return the form by Friday at 4:00 P.M.',
     },
 
-    // K5: Business Collocations & Vocabulary (4)
+    // K5: Business Collocations & Vocabulary (3)
     {
-      id: 't1-k5-01', tier: 1, rule: 'K5', part: 'part5', dept: 'AUDIT REPORT',
-      before: 'The accountant flagged a $420 ',
-      after: ' between the purchase order and the final invoice.',
-      highlight: 'between the purchase order and the final invoice',
-      clueKo: '두 서류 간의 금액 불일치/차이 → discrepancy', clueEn: 'Mismatch between two figures → "discrepancy"',
+      id: 't1-k5-01', tier: 1, rule: 'K5', part: 'part7', dept: 'FINANCE AUDIT',
+      meta: 'TO: Vendor Billing  ·  FROM: Accounts Payable  ·  RE: Invoice #7731 Hold',
+      before: 'We received your final invoice for the March hardcover bindery run and compared each line item against our signed purchase order. While paper quantities and labor hours match, our senior accountant flagged a $420 ',
+      after: ' between the quoted freight fee on the purchase order and the surcharge billed on the final invoice. Please issue a revised statement so we can release payment this Friday.',
+      highlight: 'between the quoted freight fee ... and the surcharge billed',
+      clueKo: '발주서와 청구서 사이의 금액 불일치/차이 → discrepancy',
+      clueEn: 'Mismatch between two financial figures → "discrepancy"',
       obsCue: { rule: 'K5', need: 'discrepancy' },
       choices: [
         { word: 'discrepancy', feat: { colloc: 'discrepancy' }, ok: true },
@@ -758,15 +543,17 @@
         { word: 'proximity', feat: { colloc: 'proximity' } },
         { word: 'warranty', feat: { colloc: 'warranty' } },
       ],
-      noteKo: '발주서와 청구서 사이의 "불일치/차이"를 가리키는 회계·감사 핵심 어휘는 discrepancy입니다.',
-      noteEn: '"Discrepancy between A and B" is the exact business term for a mismatch in records.',
+      noteKo: '발주서(purchase order)와 청구서(invoice) 사이의 금액 "불일치/차이"를 가리키는 토익 회계 핵심 명사는 discrepancy입니다.',
+      noteEn: '"Discrepancy between A and B" is the precise accounting term for a billing mismatch.',
     },
     {
-      id: 't1-k5-02', tier: 1, rule: 'K5', part: 'part5', dept: 'OPS STRATEGY',
-      before: 'Consolidating our regional warehouses will ',
-      after: ' order fulfillment and cut transit errors.',
+      id: 't1-k5-02', tier: 1, rule: 'K5', part: 'part7', dept: 'OPS STRATEGY',
+      meta: 'TO: Warehouse Directors  ·  FROM: Chief Operating Officer  ·  RE: Hub Consolidation',
+      before: 'Operating three separate regional stockrooms has forced our fulfillment teams to split bookstore orders across multiple trucks, driving up packing time and misrouted boxes. Consolidating inventory into a single automated central hub will ',
+      after: ' order fulfillment and cut transit errors by nearly forty percent over the coming year. Transition schedules for each depot are attached below.',
       highlight: 'order fulfillment and cut transit errors',
-      clueKo: '업무 절차를 간소화·효율화하다 → streamline', clueEn: 'Make a workflow more efficient → "streamline"',
+      clueKo: '복잡한 물류·업무 절차를 간소화·효율화하다 → streamline',
+      clueEn: 'Make an operational workflow faster & simpler → "streamline"',
       obsCue: { rule: 'K5', need: 'streamline' },
       choices: [
         { word: 'streamline', feat: { colloc: 'streamline' }, ok: true },
@@ -774,31 +561,17 @@
         { word: 'accumulate', feat: { colloc: 'accumulate' } },
         { word: 'fluctuate', feat: { colloc: 'fluctuate' } },
       ],
-      noteKo: '절차나 물류를 "효율화·간소화하다"를 뜻하는 토익 800+ 필수 동사는 streamline입니다.',
-      noteEn: '"Streamline order fulfillment" means making an operational process faster and simpler.',
+      noteKo: '분산된 물류/업무 과정을 "효율화·간소화하다"를 뜻하는 토익 800+ 필수 동사는 streamline입니다.',
+      noteEn: '"Streamline order fulfillment" means simplifying and speeding up an operational process.',
     },
     {
-      id: 't1-k5-03', tier: 1, rule: 'K5', part: 'part5', dept: 'BOARD RESOLUTION',
-      before: 'The seven trustees voted ',
-      after: ' to adopt the green-paper procurement charter.',
-      highlight: 'voted',
-      clueKo: '만장일치로 투표하다 → vote unanimously', clueEn: 'All members agree in a vote → "unanimously"',
-      obsCue: { rule: 'K5', need: 'unanimously' },
-      choices: [
-        { word: 'unanimously', feat: { colloc: 'unanimously' }, ok: true },
-        { word: 'barely', feat: { colloc: 'barely' } },
-        { word: 'abruptly', feat: { colloc: 'abruptly' } },
-        { word: 'marginally', feat: { colloc: 'marginally' } },
-      ],
-      noteKo: '이사회 표결(voted)과 자주 결합하는 부사로 "만장일치로"를 뜻하는 unanimously가 정답입니다.',
-      noteEn: '"Voted unanimously" is a classic business collocation meaning full agreement.',
-    },
-    {
-      id: 't1-k5-04', tier: 1, rule: 'K5', part: 'part5', dept: 'REGULATORY MEMO',
-      before: 'All export labels were revised in ',
-      after: ' with the new municipal safety standard.',
+      id: 't1-k5-03', tier: 1, rule: 'K5', part: 'part7', dept: 'REGULATORY NOTICE',
+      meta: 'TO: Packaging Team  ·  FROM: Legal Affairs  ·  RE: Export Label Revision',
+      before: 'Last month the Municipal Trade Bureau updated its recycling-symbol size and ink-toxicity disclosure requirements for all imported printed goods. To keep our autumn shipments moving cleanly through port inspections, all export carton labels were revised in ',
+      after: ' with the new municipal safety standard. Please discard any leftover rolls of the old shipping stickers immediately.',
       highlight: 'in ... with the new municipal safety standard',
-      clueKo: '~에 따라/부합하여 → in accordance with', clueEn: 'Fixed phrase: "in accordance with" a standard',
+      clueKo: '~에 따라/부합하여 → in accordance with 고정 연어',
+      clueEn: 'Fixed regulatory idiom: "in accordance with" a standard',
       obsCue: { rule: 'K5', need: 'in-accordance-with' },
       choices: [
         { word: 'accordance', feat: { colloc: 'in-accordance-with' }, ok: true },
@@ -806,8 +579,8 @@
         { word: 'allowance', feat: { colloc: 'allowance' } },
         { word: 'appearance', feat: { colloc: 'appearance' } },
       ],
-      noteKo: '"in accordance with + 규정/표준(~에 따라)"은 토익 Part 5·6 단골 고정 표현입니다.',
-      noteEn: '"In accordance with [a standard]" is a high-frequency regulatory phrase.',
+      noteKo: '"in accordance with + 규정/표준(~에 따라)"은 토익 Part 6·7 규정 공지문에서 매우 자주 출제되는 고정 표현입니다.',
+      noteEn: '"In accordance with [a standard]" is a classic regulatory collocation.',
     },
   ];
 
@@ -826,12 +599,15 @@
   function buildDeck(tier, rand) {
     const pool = BANK.filter((item) => item.tier === tier);
     const chosen = [];
-    // Guarantee 2 docs from each of the 5 TOEIC RC rules (K1..K5) per 10-doc shift.
+    const extras = [];
+    // Guarantee at least 2 docs from each of K1..K5 (= 10), plus 2 additional docs (= 12 total).
     for (const rule of config.rules) {
       const group = shuffle(pool.filter((item) => item.rule === rule), rand);
       chosen.push(group[0], group[1]);
+      if (group[2]) extras.push(group[2]);
     }
-    const ordered = shuffle(chosen, rand);
+    const bonus = shuffle(extras, rand).slice(0, 2);
+    const ordered = shuffle([...chosen, ...bonus], rand);
     return ordered.map((item) => {
       const shuffledChoices = shuffle(item.choices, rand);
       const answerIndex = shuffledChoices.findIndex((c) => c.ok);
@@ -841,6 +617,7 @@
         rule: item.rule,
         part: item.part,
         dept: item.dept,
+        meta: item.meta,
         before: item.before,
         after: item.after,
         highlight: item.highlight,
@@ -857,7 +634,7 @@
   }
 
   function makeState(seed, tier, rand) {
-    const spec = TIERS[tier] ?? TIERS[1];
+    const spec = TIERS[tier] ?? TIERS[2];
     const deck = buildDeck(spec.deckTier, rand);
     const ruleStats = {};
     for (const r of config.rules) ruleStats[r] = { right: 0, total: 0 };
@@ -1011,8 +788,6 @@
     }
   }
 
-  // Public observation for agents — exposes sentence structural cues and visible block features,
-  // never the answer index or future unseen documents.
   function observe(S) {
     const doc = S.current;
     return {
@@ -1044,8 +819,8 @@
   }
 
   function phase(S) {
-    if (S.docIndex < 3) return 'opening';
-    if (S.docIndex < 7) return 'rush';
+    if (S.docIndex < 4) return 'opening';
+    if (S.docIndex < 8) return 'rush';
     return 'deadline';
   }
 
@@ -1097,7 +872,6 @@
         };
       },
       counterfactual(S) {
-        // Reorder private unrevealed future documents and mutate RNG without touching the current desk view.
         const copy = clone(S);
         copy._rng = (copy._rng ^ 0x5a5a5a5a) >>> 0;
         if (copy.future.length > 1) {

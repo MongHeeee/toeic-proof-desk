@@ -1,8 +1,8 @@
 {
   "title": "Proof Desk",
-  "subtitle": "TOEIC RC Part 5 & 6 Editorial Deadline Shift",
-  "goal": "Approve {target} memos within {timeMax} ticks · keep claims under {maxClaims}",
-  "rules": "Stamp the matching wooden type-block (1–4) into each English business memo. Use the Syntax Lens (Space, −1 tick) to mark structural clues in red ink, and hit a 3-streak to earn +1 deadline tick.",
+  "subtitle": "TOEIC RC Part 6 & 7 Long-Form Editorial Shift",
+  "goal": "Approve {target}/{totalDocs} full memos within {timeMax} ticks · keep claims under {maxClaims}",
+  "rules": "Read each 3–5 sentence business email or memo and stamp the matching type-block (1–4). Use Syntax Lens (Space, −1 tick) to mark structural clues in red ink, and hit a 3-streak for +1 deadline tick.",
   "start": "Start Shift",
   "pause": "Pause",
   "paused": "Shift Paused",
@@ -14,9 +14,9 @@
   "mute": "Mute",
   "tierLabel": "Target Band",
   "tier0": "600–700 Junior",
-  "tier0Desc": "Core POS, agreement & prepositions (Goal 8/10 · 24 ticks)",
+  "tier0Desc": "Full memos: core POS, tense & prepositions (Goal 9/12 · 28 ticks)",
   "tier1": "750–850 Senior",
-  "tier1Desc": "Clause traps, conj vs. prep & Part 6 links (Goal 9/10 · 20 ticks)",
+  "tier1Desc": "Full memos: clause traps, cohesion & collocations (Goal 10/12 · 24 ticks)",
   "docProgress": "Memo {current}/{total}",
   "approvedStat": "Approved {good}/{target}",
   "claimsStat": "Claims {claims}/{maxClaims}",
@@ -57,7 +57,8 @@
   },
   "partLabels": {
     "part5": "PART 5 · SENTENCE",
-    "part6": "PART 6 · CONTEXT"
+    "part6": "PART 6 · FULL MEMO",
+    "part7": "PART 7 · DOC AUDIT"
   },
   "stampApproved": "APPROVED",
   "stampRework": "REWORK",

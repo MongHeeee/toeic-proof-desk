@@ -10,6 +10,7 @@ const ui = {
   sheetPart: $('#sheet-part'),
   sheetDept: $('#sheet-dept'),
   sheetSerial: $('#sheet-serial'),
+  sheetMeta: $('#sheet-meta'),
   sheetBody: $('#sheet-body'),
   sheetClue: $('#sheet-clue'),
   stampSeal: $('#stamp-seal'),
@@ -146,6 +147,8 @@ function renderManuscript(S) {
   ui.sheetPart.dataset.part = doc.part;
   ui.sheetDept.textContent = doc.dept;
   ui.sheetSerial.textContent = `#${String(S.docIndex + 1).padStart(2, '0')} / ${S.totalDocs}`;
+  ui.sheetMeta.textContent = doc.meta || '';
+  ui.sheetMeta.hidden = !doc.meta;
 
   const beforeHtml = S.inspected ? highlightSegment(doc.before, doc.highlight) : escapeHtml(doc.before);
   const afterHtml = S.inspected ? highlightSegment(doc.after, doc.highlight) : escapeHtml(doc.after);

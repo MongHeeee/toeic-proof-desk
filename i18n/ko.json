@@ -1,8 +1,8 @@
 {
   "title": "교정 데스크",
-  "subtitle": "TOEIC RC Part 5·6 편집국 마감 시프트",
-  "goal": "마감({timeMax}틱) 전에 서류 {target}건 승인 · 클레임 {maxClaims}회 미만 유지",
-  "rules": "영어 비즈니스 원고의 빈칸에 맞는 활자 블록(1~4)을 찍어 승인하세요. 헷갈릴 땐 돋보기(Space, −1틱)로 문장 구조 단서를 표시하고, 3연속 승인으로 마감 시간을 +1틱 회복하세요.",
+  "subtitle": "TOEIC RC Part 6·7 장문 비즈니스 교정 시프트",
+  "goal": "마감({timeMax}틱) 전에 장문 서류 {target}/{totalDocs}건 승인 · 클레임 {maxClaims}회 미만 유지",
+  "rules": "실제 비즈니스 이메일·공지문(3~5문장)의 문맥과 구조를 읽어 빈칸에 맞는 활자 블록(1~4)을 찍으세요. 구조 스캔(Space, −1틱)으로 핵심 단서를 붉은 잉크로 표시하고, 3연속 승인으로 마감 시간을 +1틱 회복하세요.",
   "start": "시프트 시작",
   "pause": "일시정지",
   "paused": "시프트 일시정지",
@@ -14,9 +14,9 @@
   "mute": "소리 끄기",
   "tierLabel": "목표 난이도",
   "tier0": "600–700 기초",
-  "tier0Desc": "핵심 품사·수일치·기초 전치사 (목표 8/10 · 24틱)",
+  "tier0Desc": "장문 이메일 핵심 품사·수일치·전치사 (목표 9/12 · 28틱)",
   "tier1": "750–850 실전",
-  "tier1Desc": "다중 함정·접전 구분·Part 6 연결 (목표 9/10 · 20틱)",
+  "tier1Desc": "장문 문맥 함정·접전·분사·연어 (목표 10/12 · 24틱)",
   "docProgress": "원고 {current}/{total}",
   "approvedStat": "승인 {good}/{target}",
   "claimsStat": "클레임 {claims}/{maxClaims}",
@@ -57,7 +57,8 @@
   },
   "partLabels": {
     "part5": "PART 5 · 단문 교정",
-    "part6": "PART 6 · 문맥 연결"
+    "part6": "PART 6 · 장문 이메일",
+    "part7": "PART 7 · 문서 감사"
   },
   "stampApproved": "APPROVED",
   "stampRework": "REWORK",
