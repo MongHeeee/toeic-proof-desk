@@ -1,8 +1,8 @@
 {
   "title": "교정 데스크",
-  "subtitle": "TOEIC RC 장문 교정 & 비즈니스 핵심 어휘 시프트",
+  "subtitle": "TOEIC RC 120문항 마스터 뱅크 · 240 핵심 어휘 시프트",
   "goal": "마감({timeMax}틱) 전에 서류 {target}/{totalDocs}건 승인 · 클레임 {maxClaims}회 미만 유지",
-  "rules": "비즈니스 이메일·공지문(3~5문장)의 문맥과 구조를 읽어 빈칸에 맞는 활자 블록(1~4)을 찍으세요. 구조 스캔(Space, −1틱)으로 단서를 표시하고, 상단 📖 단어장에서 암기 학습도 가능합니다.",
+  "rules": "각 모드 40문항 풀에서 매 시프트 15건이 출제됩니다(총 120문항). 빈칸에 맞는 활자 블록(1~4)을 찍고, 구조 스캔(Space)과 📖 240단어장으로 시험 핵심을 한 번에 정복하세요.",
   "start": "시프트 시작",
   "pause": "일시정지",
   "paused": "시프트 일시정지",
@@ -14,11 +14,11 @@
   "mute": "소리 끄기",
   "tierLabel": "학습 모드",
   "tier0": "600–700 기초",
-  "tier0Desc": "장문 핵심 품사·수일치·전치사 (9/12 · 28틱)",
-  "tier1": "750–850 실전",
-  "tier1Desc": "장문 문맥 함정·접전·분사·연어 (10/12 · 24틱)",
+  "tier0Desc": "40문항 풀 · 품사/수일치/전치사 (11/15 · 34틱)",
+  "tier1": "750–850+ 실전",
+  "tier1Desc": "40문항 풀 · 도치/가정법/접전/분사 (12/15 · 30틱)",
   "tier2": "📖 단어 특훈",
-  "tier2Desc": "토익 빈출 어휘·연어 문맥 교정 (9/12 · 26틱)",
+  "tier2Desc": "40문항 풀 · 빈출 700–900 어휘/연어 (11/15 · 32틱)",
   "docProgress": "원고 {current}/{total}",
   "approvedStat": "승인 {good}/{target}",
   "claimsStat": "클레임 {claims}/{maxClaims}",
@@ -81,5 +81,7 @@
   "vocabShow": "뜻 모두 보기",
   "vocabTapPeek": "탭하여 뜻 보기",
   "vocabLearned": "암기 ✓",
-  "vocabEmptyTodo": "모든 단어를 암기 완료했습니다!"
+  "vocabEmptyTodo": "해당 조건의 단어가 없습니다!",
+  "vocabSearch": "영어 단어 또는 한국어 뜻 검색...",
+  "masterBadge": "누적 정복 {solved} / {total}문항 · 핵심 단어 {vocab}개 수록"
 }

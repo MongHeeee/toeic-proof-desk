@@ -1,8 +1,8 @@
 {
   "title": "Proof Desk",
-  "subtitle": "TOEIC RC Long-Form Proofing & Business Vocab Shift",
+  "subtitle": "120-Question TOEIC RC Master Bank · 240 Business Words",
   "goal": "Approve {target}/{totalDocs} memos within {timeMax} ticks · keep claims under {maxClaims}",
-  "rules": "Read each 3–5 sentence business email or memo and stamp the matching type-block (1–4). Use Syntax Lens (Space, −1 tick) to highlight clues, or open the 📖 Wordbook anytime to study TOEIC vocabulary.",
+  "rules": "Each shift draws 15 full memos from a 40-item pool per mode (120 total). Stamp type-blocks (1–4), scan clues (Space), and drill all 240 business words in the built-in Wordbook.",
   "start": "Start Shift",
   "pause": "Pause",
   "paused": "Shift Paused",
@@ -14,11 +14,11 @@
   "mute": "Mute",
   "tierLabel": "Study Mode",
   "tier0": "600–700 Junior",
-  "tier0Desc": "Full memos: core POS, tense & prep (9/12 · 28t)",
-  "tier1": "750–850 Senior",
-  "tier1Desc": "Full memos: clause traps & cohesion (10/12 · 24t)",
+  "tier0Desc": "40-item pool · POS, tense & prep (11/15 · 34t)",
+  "tier1": "750–850+ Senior",
+  "tier1Desc": "40-item pool · traps, subjunctive & cohesion (12/15 · 30t)",
   "tier2": "📖 Vocab Drill",
-  "tier2Desc": "High-frequency TOEIC vocab in context (9/12 · 26t)",
+  "tier2Desc": "40-item pool · 700–900 TOEIC vocab (11/15 · 32t)",
   "docProgress": "Memo {current}/{total}",
   "approvedStat": "Approved {good}/{target}",
   "claimsStat": "Claims {claims}/{maxClaims}",
@@ -81,5 +81,7 @@
   "vocabShow": "Show Meanings",
   "vocabTapPeek": "Tap to reveal",
   "vocabLearned": "Done ✓",
-  "vocabEmptyTodo": "You've mastered every word in the deck!"
+  "vocabEmptyTodo": "No words match your current filter!",
+  "vocabSearch": "Search English word or Korean meaning...",
+  "masterBadge": "Mastered {solved} / {total} memos · {vocab} TOEIC words included"
 }

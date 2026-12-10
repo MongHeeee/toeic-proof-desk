@@ -40,6 +40,7 @@ const ui = {
   tier2Title: $('#tier-2-title'),
   tier2Desc: $('#tier-2-desc'),
   readySubtitle: $('#ready-subtitle'),
+  masterBadge: $('#master-badge'),
   ruleBreakdownTitle: $('#rule-breakdown-title'),
   ruleBreakdown: $('#rule-breakdown'),
   mistakesTitle: $('#mistakes-title'),
@@ -56,6 +57,7 @@ const ui = {
   vtabAll: $('#vtab-all'),
   vtabTodo: $('#vtab-todo'),
   vocabHideToggle: $('#vocab-hide-toggle'),
+  vocabSearch: $('#vocab-search'),
   vocabList: $('#vocab-list'),
 };
 
@@ -89,21 +91,29 @@ let palette = null;
 let hoverWord = '';
 let stampTimer = null;
 
-// Vocab Notebook state (persisted mastery in localStorage)
+// Vocab Notebook & Master Bank solved state (persisted in localStorage)
 const LEARNED_KEY = 'proof-desk:learned-vocab-v1';
+const SOLVED_KEY = 'proof-desk:solved-docs-v1';
 let learnedSet = new Set();
+let solvedSet = new Set();
 try {
   const saved = JSON.parse(localStorage.getItem(LEARNED_KEY) || '[]');
   if (Array.isArray(saved)) learnedSet = new Set(saved);
+  const savedDocs = JSON.parse(localStorage.getItem(SOLVED_KEY) || '[]');
+  if (Array.isArray(savedDocs)) solvedSet = new Set(savedDocs);
 } catch { /* ignore storage restrictions */ }
 let vocabOpen = false;
 let vocabTab = 'shift';
+let vocabQuery = '';
 let vocabHideMeanings = false;
 let peekedWords = new Set();
 let flowBeforeVocab = null;
 
 function saveLearned() {
   try { localStorage.setItem(LEARNED_KEY, JSON.stringify([...learnedSet])); } catch { /* ignore */ }
+}
+function saveSolved() {
+  try { localStorage.setItem(SOLVED_KEY, JSON.stringify([...solvedSet])); } catch { /* ignore */ }
 }
 
 document.documentElement.dataset.gaFlow = 'off';
@@ -411,7 +421,12 @@ function renderVocabModal() {
   ui.vtabAll.setAttribute('aria-selected', String(vocabTab === 'all'));
   ui.vtabTodo.setAttribute('aria-selected', String(vocabTab === 'todo'));
 
-  const list = vocabTab === 'shift' ? shiftWords : vocabTab === 'todo' ? todoWords : allWords;
+  ui.vocabSearch.placeholder = t('vocabSearch');
+  const rawList = vocabTab === 'shift' ? shiftWords : vocabTab === 'todo' ? todoWords : allWords;
+  const q = vocabQuery.trim().toLowerCase();
+  const list = q
+    ? rawList.filter((w) => w.word.toLowerCase().includes(q) || w.ko.toLowerCase().includes(q) || w.phrase.toLowerCase().includes(q))
+    : rawList;
   ui.vocabList.replaceChildren();
 
   if (!list.length) {
@@ -532,6 +547,8 @@ function draw(now) {
     // Ready panel
     text($('#ready h2'), t('title'));
     text(ui.readySubtitle, t('subtitle'));
+    const statsInfo = window.GAME_RULES.bankStats || { total: 120, vocabCount: 240 };
+    text(ui.masterBadge, t('masterBadge', { solved: solvedSet.size, total: statsInfo.total, vocab: statsInfo.vocabCount }));
     text($('#ready .goal'), t('goal', S));
     text($('#ready #rules'), t('rules'));
     text(ui.start, t('start'));
@@ -625,6 +642,13 @@ kernel.on((event, action) => {
     hoverWord = '';
     actionTime = -10000;
   } else {
+    if (kernel.S.ok && Array.isArray(kernel.S.solvedIds)) {
+      let added = false;
+      for (const id of kernel.S.solvedIds) {
+        if (!solvedSet.has(id)) { solvedSet.add(id); added = true; }
+      }
+      if (added) saveSolved();
+    }
     effect = { id: action?.id || '', good: kernel.S.ok };
     actionTime = performance.now();
   }
@@ -666,6 +690,10 @@ ui.vtabTodo.onclick = () => { vocabTab = 'todo'; renderVocabModal(); };
 ui.vocabHideToggle.onclick = () => {
   vocabHideMeanings = !vocabHideMeanings;
   peekedWords.clear();
+  renderVocabModal();
+};
+ui.vocabSearch.oninput = (e) => {
+  vocabQuery = e.target.value || '';
   renderVocabModal();
 };
 

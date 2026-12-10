@@ -568,7 +568,37 @@ body {
 .shop-subtitle {
   font-size: 14px;
   color: #5b4d3e;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
+}
+
+.master-badge {
+  display: inline-block;
+  margin: 0 auto 10px;
+  padding: 4px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #2b4734;
+  background: #e6f1e9;
+  border: 1px solid #96bfa4;
+  border-radius: 999px;
+}
+
+.vocab-search {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  font-family: var(--desk-font-ui);
+  font-size: 13.5px;
+  color: var(--ink-deep);
+  background: #fffdf7;
+  border: 1.5px solid #cbb488;
+  border-radius: 6px;
+}
+
+.vocab-search:focus {
+  outline: 2px solid var(--sage);
+  border-color: var(--sage);
 }
 
 .tier-picker {
