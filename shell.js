@@ -12,6 +12,7 @@ const ui = {
   sheetSerial: $('#sheet-serial'),
   sheetMeta: $('#sheet-meta'),
   sheetBody: $('#sheet-body'),
+  sheetQuestion: $('#sheet-question'),
   sheetClue: $('#sheet-clue'),
   stampSeal: $('#stamp-seal'),
   rulingBar: $('#ruling-bar'),
@@ -180,6 +181,10 @@ function highlightSegment(seg, phrase) {
   return out;
 }
 
+function formatLines(html) {
+  return html.replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>');
+}
+
 function renderManuscript(S) {
   const doc = S.current;
   if (!doc || G.status() !== 'playing') {
@@ -187,19 +192,60 @@ function renderManuscript(S) {
     return;
   }
   ui.manuscript.hidden = false;
-  ui.sheetPart.textContent = t('partLabels.' + doc.part);
+  let partBadge = t('partLabels.' + doc.part);
+  if (doc.format === 'part6') partBadge += ` (${doc.blankIdx + 1}/${doc.blankTotal})`;
+  else if (doc.format === 'part7') partBadge += ` (Q${doc.qIdx + 1}/${doc.qTotal})`;
+  ui.sheetPart.textContent = partBadge;
   ui.sheetPart.dataset.part = doc.part;
   ui.sheetDept.textContent = doc.dept;
   ui.sheetSerial.textContent = `#${String(S.docIndex + 1).padStart(2, '0')} / ${S.totalDocs}`;
   ui.sheetMeta.textContent = doc.meta || '';
   ui.sheetMeta.hidden = !doc.meta;
 
-  const beforeHtml = S.inspected ? highlightSegment(doc.before, doc.highlight) : escapeHtml(doc.before);
-  const afterHtml = S.inspected ? highlightSegment(doc.after, doc.highlight) : escapeHtml(doc.after);
-  const blankText = hoverWord ? escapeHtml(hoverWord) : '________';
-  const blankCls = hoverWord ? 'blank-slot previewing' : 'blank-slot';
-  ui.sheetBody.innerHTML = `${beforeHtml}<span class="${blankCls}" id="blank-slot">${blankText}</span>${afterHtml}`;
-  ui.sheetBody.scrollTop = 0;
+  ui.sheetBody.classList.toggle('is-short', doc.format === 'single');
+  ui.sheetBody.classList.toggle('is-passage', doc.format !== 'single');
+
+  if (doc.format === 'part6' && Array.isArray(doc.segments)) {
+    const fills = (S.part6Fills && S.part6Fills[doc.groupId]) || {};
+    let html = '';
+    for (let i = 0; i < doc.segments.length; i++) {
+      const seg = doc.segments[i];
+      const segHtml = S.inspected ? highlightSegment(seg, doc.highlight) : escapeHtml(seg);
+      html += formatLines(segHtml);
+      if (i < doc.blankTotal) {
+        if (i === doc.blankIdx) {
+          const blankText = hoverWord ? escapeHtml(hoverWord) : `(${i + 1}) ________`;
+          const blankCls = hoverWord ? 'blank-slot previewing' : 'blank-slot';
+          html += `<span class="${blankCls}" id="blank-slot" data-blank-num="${i + 1}">${blankText}</span>`;
+        } else if (fills[i]) {
+          const cls = fills[i].ok ? 'filled-blank ok' : 'filled-blank bad';
+          html += `<span class="${cls}">(${i + 1}) ${escapeHtml(fills[i].word)}</span>`;
+        } else {
+          html += `<span class="pending-blank">(${i + 1})</span>`;
+        }
+      }
+    }
+    ui.sheetBody.innerHTML = html;
+    ui.sheetQuestion.hidden = true;
+    const slot = $('#blank-slot');
+    if (slot && typeof slot.scrollIntoView === 'function') {
+      slot.scrollIntoView({ block: 'nearest' });
+    }
+  } else if (doc.format === 'part7') {
+    const bodyHtml = S.inspected ? highlightSegment(doc.passage, doc.highlight) : escapeHtml(doc.passage);
+    ui.sheetBody.innerHTML = formatLines(bodyHtml);
+    ui.sheetBody.scrollTop = 0;
+    ui.sheetQuestion.innerHTML = `<span class="q-badge">Q${doc.qIdx + 1}/${doc.qTotal}</span><span>${escapeHtml(doc.question)}</span>`;
+    ui.sheetQuestion.hidden = false;
+  } else {
+    const beforeHtml = S.inspected ? highlightSegment(doc.before, doc.highlight) : escapeHtml(doc.before);
+    const afterHtml = S.inspected ? highlightSegment(doc.after, doc.highlight) : escapeHtml(doc.after);
+    const blankText = hoverWord ? escapeHtml(hoverWord) : '________';
+    const blankCls = hoverWord ? 'blank-slot previewing' : 'blank-slot';
+    ui.sheetBody.innerHTML = `${beforeHtml}<span class="${blankCls}" id="blank-slot">${blankText}</span>${afterHtml}`;
+    ui.sheetBody.scrollTop = 0;
+    ui.sheetQuestion.hidden = true;
+  }
 
   if (S.inspected) {
     const ruleName = t('ruleNames.' + doc.rule);
@@ -215,7 +261,8 @@ function updateBlankPreview(word) {
   hoverWord = word || '';
   const slot = $('#blank-slot');
   if (!slot) return;
-  slot.textContent = hoverWord || '________';
+  const num = slot.dataset.blankNum;
+  slot.textContent = hoverWord || (num ? `(${num}) ________` : '________');
   slot.classList.toggle('previewing', Boolean(hoverWord));
 }
 
@@ -248,14 +295,15 @@ function renderTray(S, legal) {
   const doc = S.current;
   if (!doc || G.status() !== 'playing') return;
 
+  const isLongChoices = doc.format === 'part7' || doc.choices.some((c) => c.word.length > 22);
   const grid = document.createElement('div');
-  grid.className = 'block-grid';
+  grid.className = 'block-grid' + (isLongChoices ? ' long-choices' : '');
   doc.choices.forEach((choice, idx) => {
     const id = 'block-' + idx;
     if (!legal.has(id)) return;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'ga-button target type-block';
+    btn.className = 'ga-button target type-block' + (isLongChoices ? ' long-choice' : '');
     btn.setAttribute('data-ga-action', id);
     btn.setAttribute('data-ga-world-object', id);
 
@@ -265,11 +313,14 @@ function renderTray(S, legal) {
     keycap.textContent = String(idx + 1);
 
     const wordSpan = document.createElement('span');
+    wordSpan.className = 'choice-label';
     wordSpan.textContent = choice.word;
 
     btn.append(keycap, wordSpan);
-    btn.addEventListener('mouseenter', () => updateBlankPreview(choice.word));
-    btn.addEventListener('mouseleave', () => updateBlankPreview(''));
+    if (doc.format !== 'part7') {
+      btn.addEventListener('mouseenter', () => updateBlankPreview(choice.word));
+      btn.addEventListener('mouseleave', () => updateBlankPreview(''));
+    }
     btn.onclick = () => act(id);
     grid.append(btn);
   });
@@ -384,8 +435,18 @@ function renderEndScreen(S, status) {
       const li = document.createElement('li');
       li.className = 'mistake-item';
       const note = lang === 'ko' ? m.noteKo : m.noteEn;
+      let promptHtml = '';
+      if (m.format === 'part7' && m.question) {
+        promptHtml = `<b>[Part 7]</b> ${escapeHtml(m.question)}`;
+      } else {
+        const bText = (m.before || '').replace(/\s+/g, ' ');
+        const aText = (m.after || '').replace(/\s+/g, ' ');
+        const bTrim = bText.length > 78 ? '…' + bText.slice(-78) : bText;
+        const aTrim = aText.length > 78 ? aText.slice(0, 78) + '…' : aText;
+        promptHtml = `${escapeHtml(bTrim)}<b>[ ${escapeHtml(m.correct)} ]</b>${escapeHtml(aTrim)}`;
+      }
       li.innerHTML = `
-        <div class="mistake-sentence">${escapeHtml(m.before)}<b>[ ${escapeHtml(m.correct)} ]</b>${escapeHtml(m.after)}</div>
+        <div class="mistake-sentence">${promptHtml}</div>
         <div class="mistake-picks">
           <span>[${escapeHtml(t('ruleNames.' + m.rule))}]</span>
           <span class="bad">${escapeHtml(t('yourPick'))}: ${escapeHtml(m.picked)}</span>

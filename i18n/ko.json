@@ -1,8 +1,8 @@
 {
   "title": "교정 데스크",
-  "subtitle": "TOEIC RC 120문항 마스터 뱅크 · 240 핵심 어휘 시프트",
+  "subtitle": "TOEIC RC 실전 3단 구성 · Part 5 단문 + Part 6 4빈칸 장문 + Part 7 3문항 독해",
   "goal": "마감({timeMax}틱) 전에 서류 {target}/{totalDocs}건 승인 · 클레임 {maxClaims}회 미만 유지",
-  "rules": "각 모드 40문항 풀에서 매 시프트 15건이 출제됩니다(총 120문항). 빈칸에 맞는 활자 블록(1~4)을 찍고, 구조 스캔(Space)과 📖 240단어장으로 시험 핵심을 한 번에 정복하세요.",
+  "rules": "매 시프트는 실제 토익처럼 ① Part 5 단문 8문항 → ② Part 6 장문 4빈칸 → ③ Part 7 독해 3문항(총 15문항)으로 진행됩니다. 152문항 풀 + 354 단어장을 정복하세요!",
   "start": "시프트 시작",
   "pause": "일시정지",
   "paused": "시프트 일시정지",
@@ -14,11 +14,11 @@
   "mute": "소리 끄기",
   "tierLabel": "학습 모드",
   "tier0": "600–700 기초",
-  "tier0Desc": "40문항 풀 · 품사/수일치/전치사 (11/15 · 34틱)",
+  "tier0Desc": "53문항 · 단문 + 4빈칸 장문 + 3문항 독해 (11/15)",
   "tier1": "750–850+ 실전",
-  "tier1Desc": "40문항 풀 · 도치/가정법/접전/분사 (12/15 · 30틱)",
+  "tier1Desc": "53문항 · 고득점 함정 + 감사/계약 장문 독해 (12/15)",
   "tier2": "📖 단어 특훈",
-  "tier2Desc": "40문항 풀 · 빈출 700–900 어휘/연어 (11/15 · 32틱)",
+  "tier2Desc": "46문항 · 어휘 단문 + 문맥 장문 + 동의어 독해 (11/15)",
   "docProgress": "원고 {current}/{total}",
   "approvedStat": "승인 {good}/{target}",
   "claimsStat": "클레임 {claims}/{maxClaims}",
@@ -59,10 +59,10 @@
     "K5": "K5 어휘·연어"
   },
   "partLabels": {
-    "part5": "PART 5 · 단문 교정",
-    "part6": "PART 6 · 장문 이메일",
-    "part7": "PART 7 · 문서 감사",
-    "vocab": "VOCAB · 핵심 어휘"
+    "part5": "PART 5 · 단문",
+    "part6": "PART 6 · 장문 빈칸",
+    "part7": "PART 7 · 독해 지문",
+    "vocab": "PART 5 · 어휘 단문"
   },
   "stampApproved": "APPROVED",
   "stampRework": "REWORK",
