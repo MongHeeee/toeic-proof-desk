@@ -2,6 +2,21 @@
   "version": 1,
   "assets": [
     {
+      "path": "bg-pressroom.webp",
+      "kind": "background",
+      "size": {
+        "w": 1600,
+        "h": 900
+      },
+      "source": {
+        "kind": "generated",
+        "provider": "gemini-image",
+        "prompt": "Warm painterly twilight publishing-house proofing desk with emerald brass banker's lamp, arched windows, walnut desk, and hunter-green leather blotter",
+        "license": "project-generated",
+        "at": "2026-12-10T08:10:00Z"
+      }
+    },
+    {
       "path": "style-ink-and-paper/display.woff2",
       "kind": "font",
       "source": {
